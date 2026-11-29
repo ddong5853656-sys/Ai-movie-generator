@@ -1017,8 +1017,7 @@ if st.session_state.story:
                     aspect_ratio=aspect_ratio
                 )
 
-                
-result = generate(prompt)
+                result = generate(prompt)
 
                 if result:
                     st.session_state.scenes = [result]
