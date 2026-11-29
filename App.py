@@ -814,7 +814,6 @@ if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
 
         with st.spinner("Creating your Hollywood movie story..."):
 
-            
             dialogue_instruction = (
                 "Write all character dialogues in English."
                 if st.session_state.get("dialogue_language", "English") == "English"
@@ -852,8 +851,10 @@ IMPORTANT DIALOGUE LANGUAGE:
 Do not generate individual scenes yet.
 """
 
-result = generate(prompt)
-
+            result = generate(prompt)
+         
+            
+         
 if result:
     st.session_state.story = result
     st.session_state.characters = ""
