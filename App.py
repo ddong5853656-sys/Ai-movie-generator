@@ -814,7 +814,13 @@ if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
 
         with st.spinner("Creating your Hollywood movie story..."):
 
-            prompt = context + """
+            dialogue_instruction = (
+    "Write all character dialogues in English."
+    if dialogue_language == "English"
+    else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, story descriptions, headings and action descriptions in professional English."
+)
+
+prompt = context + """
 
 Create a complete original Hollywood movie story.
 
@@ -839,54 +845,39 @@ Do not replace the selected idea with a different story.
 Keep the story internally consistent.
 Do not introduce random characters or villains.
 
-Write the complete movie story in professional English.
+IMPORTANT DIALOGUE LANGUAGE:
+""" + dialogue_instruction + """
 
 Do not generate individual scenes yet.
 """
 
-            result = generate(prompt)
+result = generate(prompt)
 
-            if result:
-                st.session_state.story = result
-                st.session_state.characters = ""
-                st.session_state.scenes = []
-                st.session_state.scene_number = 0
-                st.session_state.movie_context = context
-                st.session_state.movie_title = title
-                
-                # AUTO SAVE MOVIE PROJECT
-                project_data = {
-                    "story": st.session_state.story,
-                    "characters": st.session_state.characters,
-                    "scenes": st.session_state.scenes,
-                    "scene_number": st.session_state.scene_number,
-                    "movie_context": st.session_state.movie_context,
-                    "movie_title": st.session_state.movie_title,
-                    "aspect_ratio": st.session_state.aspect_ratio
-                }
+if result:
+    st.session_state.story = result
+    st.session_state.characters = ""
+    st.session_state.scenes = []
+    st.session_state.scene_number = 0
+    st.session_state.movie_context = context
+    st.session_state.movie_title = title
 
-                localS.setItem(
-                    SAVE_KEY,
-                    json.dumps(project_data)
-        )
+    # AUTO SAVE MOVIE PROJECT
+    project_data = {
+        "story": st.session_state.story,
+        "characters": st.session_state.characters,
+        "scenes": st.session_state.scenes,
+        "scene_number": st.session_state.scene_number,
+        "movie_context": st.session_state.movie_context,
+        "movie_title": st.session_state.movie_title,
+        "aspect_ratio": st.session_state.aspect_ratio,
+        "dialogue_language": dialogue_language
+    }
 
-if st.session_state.story:
-
-    with st.container(border=True):
-
-        st.markdown("### 🎬 YOUR MOVIE STORY")
-
-        st.code(
-            st.session_state.story,
-            language=None
-        )
-
-        st.download_button(
-            "⬇️ DOWNLOAD MOVIE STORY",
-            st.session_state.story,
-            file_name="movie_story.txt"
-        )
-
+    localS.setItem(
+        SAVE_KEY,
+        json.dumps(project_data)
+    )
+    
 
 # ================= CHARACTER BIBLE =================
 
