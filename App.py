@@ -1017,13 +1017,14 @@ if st.session_state.story:
                     aspect_ratio=aspect_ratio
                 )
 
-                result = generate(prompt)
+                
+result = generate(prompt)
 
                 if result:
-                    st.session_state.scenes.append(result)
+                    st.session_state.scenes = [result]
                     st.session_state.scene_number = 1
 
-                    # AUTO SAVE GENERATED SCENES
+                    # SAVE ONLY THE LATEST SCENE
                     project_data = {
                         "story": st.session_state.story,
                         "characters": st.session_state.characters,
@@ -1034,7 +1035,6 @@ if st.session_state.story:
                         "aspect_ratio": st.session_state.aspect_ratio
                     }
 
-                    
                     localS.setItem(
                         SAVE_KEY,
                         json.dumps(project_data)
@@ -1042,20 +1042,6 @@ if st.session_state.story:
 
                     time.sleep(1.5)
                     st.rerun()
-                 
-                    
-
-    # AUTO SAVE GENERATED SCENES
-    project_data = {
-        "story": st.session_state.story,
-        "characters": st.session_state.characters,
-        "scenes": st.session_state.scenes,
-        "scene_number": st.session_state.scene_number,
-        "movie_context": st.session_state.movie_context,
-        "movie_title": st.session_state.movie_title,
-        "aspect_ratio": st.session_state.aspect_ratio
-    }
-
 
 
 if st.session_state.scenes:
@@ -1103,15 +1089,35 @@ if st.session_state.scenes:
                 result = generate(prompt)
 
                 if result:
-                    st.session_state.scenes.append(result)
+                    # REPLACE OLD SCENE WITH NEW SCENE
+                    st.session_state.scenes = [result]
                     st.session_state.scene_number += 1
+
+                    # SAVE LATEST PROGRESS
+                    project_data = {
+                        "story": st.session_state.story,
+                        "characters": st.session_state.characters,
+                        "scenes": st.session_state.scenes,
+                        "scene_number": st.session_state.scene_number,
+                        "movie_context": st.session_state.movie_context,
+                        "movie_title": st.session_state.movie_title,
+                        "aspect_ratio": st.session_state.aspect_ratio
+                    }
+
+                    localS.setItem(
+                        SAVE_KEY,
+                        json.dumps(project_data)
+                    )
+
+                    time.sleep(1.5)
                     st.rerun()
 
     else:
 
         st.success(
             "🎉 All planned movie scenes have been generated successfully!"
-        )
+)
+
 
     # ================= DOWNLOAD ALL SCENES =================
 
