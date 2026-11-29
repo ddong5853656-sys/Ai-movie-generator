@@ -812,6 +812,7 @@ if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
 
     else:
 
+        
         with st.spinner("Creating your Hollywood movie story..."):
 
             dialogue_instruction = (
@@ -852,16 +853,15 @@ Do not generate individual scenes yet.
 """
 
             result = generate(prompt)
-         
-            
-         
-if result:
-    st.session_state.story = result
-    st.session_state.characters = ""
-    st.session_state.scenes = []
-    st.session_state.scene_number = 0
-    st.session_state.movie_context = context
-    st.session_state.movie_title = title
+
+            if result:
+                st.session_state.story = result
+                st.session_state.characters = ""
+                st.session_state.scenes = []
+                st.session_state.scene_number = 0
+                st.session_state.movie_context = context
+                st.session_state.movie_title = title
+                
 
     # AUTO SAVE MOVIE PROJECT
     project_data = {
