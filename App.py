@@ -816,7 +816,7 @@ if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
 
             dialogue_instruction = (
     "Write all character dialogues in English."
-    if dialogue_language == "English"
+    if st.session_state.get("dialogue_language", "English") == "English"
     else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, story descriptions, headings and action descriptions in professional English."
 )
 
@@ -870,7 +870,7 @@ if result:
         "movie_context": st.session_state.movie_context,
         "movie_title": st.session_state.movie_title,
         "aspect_ratio": st.session_state.aspect_ratio,
-        "dialogue_language": dialogue_language
+        "dialogue_language": st.session_state.get("dialogue_language", "English")
     }
 
     localS.setItem(
