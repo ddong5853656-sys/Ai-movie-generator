@@ -814,13 +814,14 @@ if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
 
         with st.spinner("Creating your Hollywood movie story..."):
 
+            
             dialogue_instruction = (
-    "Write all character dialogues in English."
-    if st.session_state.get("dialogue_language", "English") == "English"
-    else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, story descriptions, headings and action descriptions in professional English."
-)
+                "Write all character dialogues in English."
+                if st.session_state.get("dialogue_language", "English") == "English"
+                else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, story descriptions, headings and action descriptions in professional English."
+            )
 
-prompt = context + """
+            prompt = context + """
 
 Create a complete original Hollywood movie story.
 
@@ -847,6 +848,10 @@ Do not introduce random characters or villains.
 
 IMPORTANT DIALOGUE LANGUAGE:
 """ + dialogue_instruction + """
+
+Do not generate individual scenes yet.
+"""
+
 
 Do not generate individual scenes yet.
 """
