@@ -1010,6 +1010,7 @@ if st.session_state.story:
 
         if st.button("🎬 GENERATE SCENE 1", key="first_scene"):
 
+            
             with st.spinner("Creating cinematic Scene 1..."):
 
                 prompt = build_scene_prompt(
@@ -1021,12 +1022,21 @@ if st.session_state.story:
                     aspect_ratio=aspect_ratio
                 )
 
+                # APPLY SELECTED DIALOGUE LANGUAGE
+                dialogue_instruction = (
+                    "ALL character dialogues must be in English."
+                    if st.session_state.get("dialogue_language", "English") == "English"
+                    else "ALL character dialogues must be in Roman Urdu using English letters only. Never use Urdu script. Keep scene descriptions, camera directions, action and visual details in professional English."
+                )
+
+                prompt += "\n\nIMPORTANT DIALOGUE LANGUAGE:\n" + dialogue_instruction
+
                 result = generate(prompt)
 
                 if result:
                     st.session_state.scenes = [result]
                     st.session_state.scene_number = 1
-
+                    
                     # SAVE ONLY THE LATEST SCENE
                     project_data = {
                         "story": st.session_state.story,
