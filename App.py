@@ -712,6 +712,17 @@ aspect_ratio = st.radio(
 )
 
 
+st.markdown("### 🎙️ MOVIE DIALOGUE LANGUAGE")
+
+dialogue_language = st.radio(
+    "Select dialogue language:",
+    options=["English", "Roman Urdu"],
+    horizontal=True,
+    key="dialogue_language"
+)
+
+
+
 # ================= STORY IDEA =================
 
 story_idea = st.text_area(
