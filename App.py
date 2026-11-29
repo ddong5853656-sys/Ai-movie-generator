@@ -852,7 +852,6 @@ IMPORTANT DIALOGUE LANGUAGE:
 Do not generate individual scenes yet.
 """
 
-
 result = generate(prompt)
 
 if result:
