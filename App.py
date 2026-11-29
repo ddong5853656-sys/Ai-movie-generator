@@ -1175,13 +1175,21 @@ if st.button("🗑️ RESET ENTIRE MOVIE PROJECT", key="reset_project"):
         "story_idea_input"
     ]
 
+    # Reset project data
+    st.session_state.story = ""
+    st.session_state.characters = ""
+    st.session_state.scenes = []
+    st.session_state.scene_number = 0
+    st.session_state.movie_context = ""
+    st.session_state.movie_ideas = []
+
+    # Remove widget states safely
     for key in keys_to_reset:
         if key in st.session_state:
-            if key == "scenes" or key == "movie_ideas":
-                st.session_state[key] = []
-            elif key == "scene_number":
-                st.session_state[key] = 0
-            else:
-                st.session_state[key] = ""
+            del st.session_state[key]
+
+    # Clear saved project from Local Storage
+    localS.setItem(SAVE_KEY, json.dumps({}))
 
     st.rerun()
+        
