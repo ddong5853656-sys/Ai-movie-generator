@@ -1039,9 +1039,9 @@ if st.session_state.story:
 
     if not st.session_state.scenes:
 
+        
         if st.button("🎬 GENERATE SCENE 1", key="first_scene"):
 
-            
             with st.spinner("Creating cinematic Scene 1..."):
 
                 prompt = build_scene_prompt(
@@ -1067,45 +1067,45 @@ if st.session_state.story:
                 if result:
                     st.session_state.scenes = [result]
                     st.session_state.scene_number = 1
-                    
-                    
-                    
-                            # SAVE LATEST SCENE AND PROJECT
-project_data = {
-    "story": st.session_state.story,
-    "characters": st.session_state.characters,
-    "scenes": st.session_state.scenes,
-    "scene_number": st.session_state.scene_number,
-    "movie_context": st.session_state.movie_context,
-    "movie_title": st.session_state.movie_title,
-    "aspect_ratio": st.session_state.aspect_ratio,
-    "dialogue_language": st.session_state.get("dialogue_language", "English")
-}
 
-localS.setItem(
-    SAVE_KEY,
-    json.dumps(project_data),
-    key="save_next_scene"
-)
+                    # SAVE LATEST SCENE AND PROJECT
+                    project_data = {
+                        "story": st.session_state.story,
+                        "characters": st.session_state.characters,
+                        "scenes": st.session_state.scenes,
+                        "scene_number": st.session_state.scene_number,
+                        "movie_context": st.session_state.movie_context,
+                        "movie_title": st.session_state.movie_title,
+                        "aspect_ratio": st.session_state.aspect_ratio,
+                        "dialogue_language": st.session_state.get("dialogue_language", "English")
+                    }
+
+                    localS.setItem(
+                        SAVE_KEY,
+                        json.dumps(project_data),
+                        key="save_scene_one"
+                    )
+
                     time.sleep(1.5)
                     st.rerun()
 
-    # ================= DOWNLOAD ALL SCENES =================
 
-    all_scenes_text = "\n\n".join(
-        f"================ SCENE {index} ================\n\n{scene}"
-        for index, scene in enumerate(
-            st.session_state.scenes,
-            start=1
-        )
-    )
+# ================= DOWNLOAD ALL SCENES =================  
 
-    st.download_button(
-        "⬇️ DOWNLOAD ALL GENERATED SCENES",
-        all_scenes_text,
-        file_name="all_movie_scenes.txt",
-        mime="text/plain"
-    )
+all_scenes_text = "\n\n".join(  
+    f"================ SCENE {index} ================\n\n{scene}"  
+    for index, scene in enumerate(  
+        st.session_state.scenes,  
+        start=1  
+    )  
+)  
+
+st.download_button(  
+    "⬇️ DOWNLOAD ALL GENERATED SCENES",  
+    all_scenes_text,  
+    file_name="all_movie_scenes.txt",  
+    mime="text/plain"  
+)
 
 
 # ================= PROJECT PROGRESS =================
