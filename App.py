@@ -129,6 +129,7 @@ SAVE_KEY = "ai_movie_studio_projects"
 
 # ================= LOAD SAVED PROJECT =================
 
+
 if "saved_project_loaded" not in st.session_state:
     st.session_state.saved_project_loaded = False
 
@@ -143,6 +144,10 @@ if not st.session_state.saved_project_loaded:
             for key, value in saved_data.items():
                 if key in st.session_state:
                     st.session_state[key] = value
+
+            st.session_state.dialogue_language = saved_data.get(
+                "dialogue_language", "English"
+            )
 
         except Exception:
             pass
