@@ -978,7 +978,8 @@ Write in professional English.
 
                 st.session_state.pop("thumbnail_bytes", None)
 
-                # AUTO SAVE CHARACTER BIBLE
+                
+# AUTO SAVE CHARACTER BIBLE
 project_data = {
     "story": st.session_state.story,
     "characters": st.session_state.characters,
@@ -992,7 +993,8 @@ project_data = {
 
 localS.setItem(
     SAVE_KEY,
-    json.dumps(project_data)
+    json.dumps(project_data),
+    key="save_character_bible"
 )
 
 if st.session_state.characters:
@@ -1011,6 +1013,7 @@ if st.session_state.characters:
             st.session_state.characters,
             file_name="character_bible.txt"
         )
+        
 
 # ================= SCENE GENERATOR =================
 
