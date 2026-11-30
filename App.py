@@ -1087,7 +1087,6 @@ localS.setItem(
     json.dumps(project_data),
     key="save_next_scene"
 )
-
                     time.sleep(1.5)
                     st.rerun()
 
