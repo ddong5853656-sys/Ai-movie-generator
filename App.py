@@ -108,6 +108,7 @@ defaults = {
     "movie_context": "",
     "movie_title": "THE LAST SUNRISE",
     "aspect_ratio": "16:9",
+    "dialogue_language": "English",
     "movie_ideas": [],
     "selected_movie_idea": "",
     "story_idea_input": ""
