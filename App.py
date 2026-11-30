@@ -1080,6 +1080,7 @@ if st.session_state.scenes:
 
     if st.session_state.scene_number < scene_count:
 
+        
         if st.button(
             "➡️ GENERATE NEXT SCENE",
             key=f"next_{st.session_state.scene_number}"
@@ -1099,14 +1100,23 @@ if st.session_state.scenes:
                     previous_scene=previous
                 )
 
+                # APPLY SELECTED DIALOGUE LANGUAGE
+                dialogue_instruction = (
+                    "ALL character dialogues must be in English."
+                    if st.session_state.get("dialogue_language", "English") == "English"
+                    else "ALL character dialogues must be in Roman Urdu using English letters only. Never use Urdu script. Keep scene descriptions, camera directions, action and visual details in professional English."
+                )
+
+                prompt += "\n\nIMPORTANT DIALOGUE LANGUAGE:\n" + dialogue_instruction
+
                 result = generate(prompt)
 
                 if result:
-                    # REPLACE OLD SCENE WITH NEW SCENE
+                    # REPLACE PREVIOUS SCENE
                     st.session_state.scenes = [result]
                     st.session_state.scene_number += 1
 
-                    # SAVE LATEST PROGRESS
+                    # SAVE LATEST SCENE AND PROJECT
                     project_data = {
                         "story": st.session_state.story,
                         "characters": st.session_state.characters,
@@ -1114,7 +1124,8 @@ if st.session_state.scenes:
                         "scene_number": st.session_state.scene_number,
                         "movie_context": st.session_state.movie_context,
                         "movie_title": st.session_state.movie_title,
-                        "aspect_ratio": st.session_state.aspect_ratio
+                        "aspect_ratio": st.session_state.aspect_ratio,
+                        "dialogue_language": st.session_state.get("dialogue_language", "English")
                     }
 
                     localS.setItem(
