@@ -1017,6 +1017,7 @@ if st.session_state.characters:
 
 # ================= SCENE GENERATOR =================
 
+                
 st.divider()
 
 st.markdown("## 🎥 04 — CINEMATIC SCENE STUDIO")
@@ -1040,9 +1041,9 @@ with col2:
 
 if st.session_state.story:
 
+    # GENERATE FIRST SCENE
     if not st.session_state.scenes:
 
-        
         if st.button("🎬 GENERATE SCENE 1", key="first_scene"):
 
             with st.spinner("Creating cinematic Scene 1..."):
@@ -1056,7 +1057,6 @@ if st.session_state.story:
                     aspect_ratio=aspect_ratio
                 )
 
-                # APPLY SELECTED DIALOGUE LANGUAGE
                 dialogue_instruction = (
                     "ALL character dialogues must be in English."
                     if st.session_state.get("dialogue_language", "English") == "English"
@@ -1071,7 +1071,6 @@ if st.session_state.story:
                     st.session_state.scenes = [result]
                     st.session_state.scene_number = 1
 
-                    # SAVE LATEST SCENE AND PROJECT
                     project_data = {
                         "story": st.session_state.story,
                         "characters": st.session_state.characters,
@@ -1092,6 +1091,106 @@ if st.session_state.story:
                     time.sleep(1.5)
                     st.rerun()
 
+    # DISPLAY LATEST SCENE
+    if st.session_state.scenes:
+
+        current = st.session_state.scenes[-1]
+
+        with st.container(border=True):
+
+            st.markdown(
+                f"### 🎞️ SCENE {st.session_state.scene_number}"
+            )
+
+            st.code(
+                current,
+                language=None
+            )
+
+            st.download_button(
+                "⬇️ DOWNLOAD THIS SCENE",
+                current,
+                file_name=f"scene_{st.session_state.scene_number}.txt"
+            )
+
+        # GENERATE NEXT SCENE
+        if st.session_state.scene_number < scene_count:
+
+            if st.button(
+                "➡️ GENERATE NEXT SCENE",
+                key=f"next_{st.session_state.scene_number}"
+            ):
+
+                previous = st.session_state.scenes[-1]
+
+                with st.spinner("Creating next continuous scene..."):
+
+                    prompt = build_scene_prompt(
+                        scene_number=st.session_state.scene_number + 1,
+                        story=st.session_state.story,
+                        characters=st.session_state.characters,
+                        movie_context=st.session_state.movie_context,
+                        scene_length=scene_length,
+                        aspect_ratio=aspect_ratio,
+                        previous_scene=previous
+                    )
+
+                    dialogue_instruction = (
+                        "ALL character dialogues must be in English."
+                        if st.session_state.get("dialogue_language", "English") == "English"
+                        else "ALL character dialogues must be in Roman Urdu using English letters only. Never use Urdu script. Keep scene descriptions, camera directions, action and visual details in professional English."
+                    )
+
+                    prompt += "\n\nIMPORTANT DIALOGUE LANGUAGE:\n" + dialogue_instruction
+
+                    result = generate(prompt)
+
+                    if result:
+                        # REPLACE PREVIOUS SCENE
+                        st.session_state.scenes = [result]
+                        st.session_state.scene_number += 1
+
+                        project_data = {
+                            "story": st.session_state.story,
+                            "characters": st.session_state.characters,
+                            "scenes": st.session_state.scenes,
+                            "scene_number": st.session_state.scene_number,
+                            "movie_context": st.session_state.movie_context,
+                            "movie_title": st.session_state.movie_title,
+                            "aspect_ratio": st.session_state.aspect_ratio,
+                            "dialogue_language": st.session_state.get("dialogue_language", "English")
+                        }
+
+                        localS.setItem(
+                            SAVE_KEY,
+                            json.dumps(project_data),
+                            key="save_next_scene"
+                        )
+
+                        time.sleep(1.5)
+                        st.rerun()
+
+        else:
+            st.success(
+                "🎉 All planned movie scenes have been generated successfully!"
+            )
+
+        # DOWNLOAD ALL GENERATED SCENES
+        all_scenes_text = "\n\n".join(
+            f"================ SCENE {index} ================\n\n{scene}"
+            for index, scene in enumerate(
+                st.session_state.scenes,
+                start=1
+            )
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD ALL GENERATED SCENES",
+            all_scenes_text,
+            file_name="all_movie_scenes.txt",
+            mime="text/plain"
+                    )
+                        
 
 # ================= DOWNLOAD ALL SCENES =================  
 
