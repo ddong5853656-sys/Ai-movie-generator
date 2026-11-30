@@ -1090,7 +1090,6 @@ localS.setItem(
 
 time.sleep(1.5)
 st.rerun()
-)
 
     # ================= DOWNLOAD ALL SCENES =================
 
