@@ -1067,6 +1067,7 @@ if st.session_state.story:
                     st.session_state.scenes = [result]
                     st.session_state.scene_number = 1
                     
+                    
                     # SAVE ONLY THE LATEST SCENE
                     project_data = {
                         "story": st.session_state.story,
@@ -1075,7 +1076,8 @@ if st.session_state.story:
                         "scene_number": st.session_state.scene_number,
                         "movie_context": st.session_state.movie_context,
                         "movie_title": st.session_state.movie_title,
-                        "aspect_ratio": st.session_state.aspect_ratio
+                        "aspect_ratio": st.session_state.aspect_ratio,
+                        "dialogue_language": st.session_state.get("dialogue_language", "English")
                     }
 
                     localS.setItem(
@@ -1085,6 +1087,7 @@ if st.session_state.story:
 
                     time.sleep(1.5)
                     st.rerun()
+                
 
 
 if st.session_state.scenes:
