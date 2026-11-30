@@ -1150,8 +1150,7 @@ if st.session_state.scenes:
                         "movie_context": st.session_state.movie_context,
                         "movie_title": st.session_state.movie_title,
                         "aspect_ratio": st.session_state.aspect_ratio,
-                        "dialogue_language": st.session_state.get("dialogue_language", "English")
-                    }
+"dialogue_language": st.session_state.get("dialogue_language", "English")
 
                     localS.setItem(
                         SAVE_KEY,
