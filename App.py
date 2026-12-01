@@ -1135,6 +1135,7 @@ Do not generate individual scenes yet.
                 st.session_state.movie_title = title
 
                 # AUTO SAVE MOVIE PROJECT
+                
                 project_data = {
                     "story": st.session_state.story,
                     "characters": st.session_state.characters,
@@ -1148,31 +1149,24 @@ Do not generate individual scenes yet.
                     )
                 }
 
-                localS.setItem(
-                    SAVE_KEY,
-                    json.dumps(project_data)
+                save_result = storage_request(
+                    method="POST",
+                    data={
+                        "project_data": project_data,
+                        "email": st.user.email
+                    }
                 )
+
+                if save_result.get("success"):
+                    st.success("Project saved to Cloudflare!")
+                else:
+                    st.error(
+                        "Cloudflare save failed: "
+                        + str(save_result.get("error", save_result))
+                    )
 
                 st.rerun()
 
-
-# DISPLAY GENERATED MOVIE STORY
-if st.session_state.story:
-
-    with st.container(border=True):
-
-        st.markdown("### 📖 COMPLETE MOVIE STORY")
-
-        st.code(
-            st.session_state.story,
-            language=None
-        )
-
-        st.download_button(
-            "⬇️ DOWNLOAD COMPLETE MOVIE STORY",
-            st.session_state.story,
-            file_name="complete_movie_story.txt"
-            )
                 
     
 
