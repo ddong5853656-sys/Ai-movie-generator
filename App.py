@@ -1506,16 +1506,18 @@ if st.session_state.story:
                         )
 
     # DOWNLOAD ALL GENERATED SCENES
-all_scenes_text = "\n\n".join(
-    f"================ SCENE {index} ================\n\n{scene}"
-    for index, scene in enumerate(
-        st.session_state.scenes,
-        start=1
+
+all_scenes_text = ""
+
+for index, scene in enumerate(st.session_state.scenes, start=1):
+    all_scenes_text += (
+        f"================ SCENE {index} ================\n\n"
+        f"{scene}\n\n"
     )
 
 st.download_button(
-    "⬇️ DOWNLOAD ALL GENERATED SCENES",
-    all_scenes_text,
+    label="⬇️ DOWNLOAD ALL GENERATED SCENES",
+    data=all_scenes_text,
     file_name="all_movie_scenes.txt",
     mime="text/plain",
     key="download_all_generated_scenes"
