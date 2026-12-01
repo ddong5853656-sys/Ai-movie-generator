@@ -189,6 +189,44 @@ and professional scene-by-scene video prompts.
 Bring your imagination to life with AI Movie Studio.
 """)
 
+
+# =====================================
+# CLOUDFLARE DATABASE TEST
+# =====================================
+
+with st.expander("☁️ CLOUD DATABASE TEST"):
+
+    test_title = st.text_input(
+        "Test Project Title",
+        value="Cloudflare Test Movie"
+    )
+
+    if st.button("💾 SAVE TEST PROJECT"):
+
+        result = cloudflare_request(
+            "/api/projects",
+            method="POST",
+            data={
+                "movie_title": test_title,
+                "movie_ideas": [],
+                "selected_movie_idea": "",
+                "dialogue_language": "English",
+                "aspect_ratio": "16:9",
+                "story": "Cloudflare database test",
+                "character_bible": "",
+                "latest_scene": "",
+                "scene_number": 0
+            }
+        )
+
+        if result.get("success"):
+            st.success(
+                "Project saved! ID: " +
+                result.get("project_id", "")
+            )
+        else:
+            st.error(str(result))
+            
 # ================= GEMINI SECRET KEY =================
 
 try:
