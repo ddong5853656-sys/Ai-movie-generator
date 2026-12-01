@@ -398,12 +398,14 @@ if "saved_project_loaded" not in st.session_state:
     st.session_state.saved_project_loaded = False
 
 if not st.session_state.saved_project_loaded:
-    saved_data = localS.getItem(SAVE_KEY)
 
-    if saved_data:
-        try:
-            if isinstance(saved_data, str):
-                saved_data = json.loads(saved_data)
+    saved_response = storage_request(method="GET")
+
+    if saved_response.get("success"):
+
+        saved_data = saved_response.get("project")
+
+        if isinstance(saved_data, dict):
 
             for key, value in saved_data.items():
                 if key in st.session_state:
@@ -413,11 +415,15 @@ if not st.session_state.saved_project_loaded:
                 "dialogue_language", "English"
             )
 
-        except Exception:
-            pass
+    else:
+        st.error(
+            "Cloudflare project loading failed: "
+            + str(saved_response.get("error", saved_response))
+        )
 
     st.session_state.saved_project_loaded = True
     
+
 # ================= GEMINI AI =================
 
 def generate(prompt):
