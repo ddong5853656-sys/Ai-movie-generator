@@ -1,4 +1,6 @@
+
 import io
+import os
 import streamlit as st
 from google import genai
 from google.genai import types
@@ -10,6 +12,7 @@ import hashlib
 import base64
 import requests
 from streamlit_local_storage import LocalStorage
+
 
 # =====================================
 # CLOUDFLARE SECURE API CONNECTION
