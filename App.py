@@ -13,6 +13,67 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
+# =====================================
+# GOOGLE LOGIN SYSTEM
+# =====================================
+
+if not st.user.is_logged_in:
+
+    st.markdown("""
+    <style>
+    .stApp {
+        background: #080E1D;
+    }
+    .login-heading {
+        text-align: center;
+        padding-top: 100px;
+    }
+    .login-heading h1 {
+        color: #F3C66A;
+        font-size: 38px;
+    }
+    .login-heading p {
+        color: #C5CAD5;
+        font-size: 16px;
+    }
+    </style>
+
+    <div class="login-heading">
+        <div style="font-size:65px;">🎬</div>
+        <h1>AI MOVIE STUDIO</h1>
+        <p>Create Your Own Cinematic Universe</p>
+        <p>Sign in to continue to your movie studio.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    col1, col2, col3 = st.columns([1, 2, 1])
+
+    with col2:
+        if st.button(
+            "🔐 Continue with Google",
+            type="primary",
+            use_container_width=True
+        ):
+            st.login()
+
+    st.stop()
+
+
+# =====================================
+# LOGGED-IN USER
+# =====================================
+
+st.sidebar.success("You are logged in")
+st.sidebar.caption(st.user.name)
+
+if st.sidebar.button("🚪 LOG OUT", use_container_width=True):
+    st.logout()
+
+# =====================================
+# MOVIE STUDIO DASHBOARD
+# =====================================
+
 st.title("AI Movie Studio")
 
 st.markdown("""
