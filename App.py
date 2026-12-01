@@ -1139,8 +1139,6 @@ Do not generate individual scenes yet.
                 st.session_state.movie_context = context
                 st.session_state.movie_title = title
 
-                # AUTO SAVE MOVIE PROJECT
-                
                 project_data = {
                     "story": st.session_state.story,
                     "characters": st.session_state.characters,
@@ -1162,9 +1160,7 @@ Do not generate individual scenes yet.
                     }
                 )
 
-                if save_result.get("success"):
-                    st.success("Project saved to Cloudflare!")
-                else:
+                if not save_result.get("success"):
                     st.error(
                         "Cloudflare save failed: "
                         + str(save_result.get("error", save_result))
@@ -1172,8 +1168,31 @@ Do not generate individual scenes yet.
 
                 st.rerun()
 
-                
-    
+            else:
+                st.error("Story generation failed. Please try again.")
+
+
+# DISPLAY GENERATED MOVIE STORY
+
+if st.session_state.story:
+
+    with st.container(border=True):
+
+        st.markdown("### 📖 COMPLETE MOVIE STORY")
+
+        st.code(
+            st.session_state.story,
+            language=None
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD COMPLETE MOVIE STORY",
+            st.session_state.story,
+            file_name="complete_movie_story.txt",
+            mime="text/plain",
+            key="download_complete_movie_story"
+            )
+            
 
 # ================= CHARACTER BIBLE =================
 
