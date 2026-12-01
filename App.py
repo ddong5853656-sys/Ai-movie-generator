@@ -1196,7 +1196,6 @@ if st.session_state.story:
 
 # ================= CHARACTER BIBLE =================
 
- 
 st.divider()
 
 st.markdown("## 👥 03 — CHARACTER DESIGN STUDIO")
@@ -1255,30 +1254,45 @@ Write in professional English.
             result = generate(prompt)
 
             if result:
+
                 st.session_state.characters = result
                 st.session_state.scenes = []
                 st.session_state.scene_number = 0
 
                 st.session_state.pop("thumbnail_bytes", None)
 
-                
-# AUTO SAVE CHARACTER BIBLE
-project_data = {
-    "story": st.session_state.story,
-    "characters": st.session_state.characters,
-    "scenes": st.session_state.scenes,
-    "scene_number": st.session_state.scene_number,
-    "movie_context": st.session_state.movie_context,
-    "movie_title": st.session_state.movie_title,
-    "aspect_ratio": st.session_state.aspect_ratio,
-    "dialogue_language": st.session_state.get("dialogue_language", "English")
-}
+                # SAVE CHARACTER BIBLE TO CLOUDFLARE
+                project_data = {
+                    "story": st.session_state.story,
+                    "characters": st.session_state.characters,
+                    "scenes": st.session_state.scenes,
+                    "scene_number": st.session_state.scene_number,
+                    "movie_context": st.session_state.movie_context,
+                    "movie_title": st.session_state.movie_title,
+                    "aspect_ratio": st.session_state.aspect_ratio,
+                    "dialogue_language": st.session_state.get(
+                        "dialogue_language", "English"
+                    )
+                }
 
-localS.setItem(
-    SAVE_KEY,
-    json.dumps(project_data),
-    key="save_character_bible"
-)
+                save_result = storage_request(
+                    method="POST",
+                    data={
+                        "project_data": project_data,
+                        "email": st.user.email
+                    }
+                )
+
+                if not save_result.get("success"):
+                    st.error(
+                        "Cloudflare save failed: "
+                        + str(save_result.get("error", save_result))
+                    )
+
+                st.rerun()
+
+
+# DISPLAY CHARACTER BIBLE
 
 if st.session_state.characters:
 
@@ -1294,8 +1308,13 @@ if st.session_state.characters:
         st.download_button(
             "⬇️ DOWNLOAD CHARACTER BIBLE",
             st.session_state.characters,
-            file_name="character_bible.txt"
+            file_name="character_bible.txt",
+            mime="text/plain",
+            key="download_character_bible"
         )
+        
+ 
+
         
 
 # ================= SCENE GENERATOR =================
