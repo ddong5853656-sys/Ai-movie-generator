@@ -1,4 +1,3 @@
-
 import io
 import os
 import streamlit as st
@@ -1330,6 +1329,8 @@ if st.session_state.story:
                     st.session_state.scenes = [result]
                     st.session_state.scene_number = 1
 
+                        
+                    # SAVE FIRST SCENE TO CLOUDFLARE
                     project_data = {
                         "story": st.session_state.story,
                         "characters": st.session_state.characters,
@@ -1338,14 +1339,23 @@ if st.session_state.story:
                         "movie_context": st.session_state.movie_context,
                         "movie_title": st.session_state.movie_title,
                         "aspect_ratio": st.session_state.aspect_ratio,
-                        "dialogue_language": st.session_state.get("dialogue_language", "English")
+                        "dialogue_language": st.session_state.get(
+                            "dialogue_language", "English"
+                        )
                     }
 
-                    localS.setItem(
-                        SAVE_KEY,
-                        json.dumps(project_data),
-                        key="save_scene_one"
+                    save_result = storage_request(
+                        method="POST",
+                        data={
+                            "project_data": project_data,
+                            "email": st.user.email
+                        }
                     )
+
+                    if not save_result.get("success"):
+                        st.error(
+                            "Cloudflare save failed: " + str(save_result)
+                        )
 
                     time.sleep(1.5)
                     st.rerun()
@@ -1384,7 +1394,6 @@ if st.session_state.story:
 
                 with st.spinner("Creating next continuous scene..."):
 
-
                     prompt = build_scene_prompt(
                         scene_number=st.session_state.scene_number + 1,
                         story=st.session_state.story,
@@ -1397,20 +1406,26 @@ if st.session_state.story:
 
                     dialogue_instruction = (
                         "ALL character dialogues must be in English."
-                        if st.session_state.get("dialogue_language", "English") == "English"
+                        if st.session_state.get(
+                            "dialogue_language", "English"
+                        ) == "English"
                         else "ALL character dialogues must be in Roman Urdu using English letters only. Never use Urdu script. Keep scene descriptions, camera directions, action and visual details in professional English."
                     )
 
-                    prompt += "\n\nIMPORTANT DIALOGUE LANGUAGE:\n" + dialogue_instruction
+                    prompt += (
+                        "\n\nIMPORTANT DIALOGUE LANGUAGE:\n"
+                        + dialogue_instruction
+                    )
 
                     result = generate(prompt)
 
                     if result:
+
                         # REPLACE PREVIOUS SCENE
                         st.session_state.scenes = [result]
                         st.session_state.scene_number += 1
 
-                        # SAVE PROJECT DATA
+                        # SAVE NEXT SCENE TO CLOUDFLARE
                         project_data = {
                             "story": st.session_state.story,
                             "characters": st.session_state.characters,
@@ -1424,18 +1439,27 @@ if st.session_state.story:
                             )
                         }
 
-                        # SAVE TO LOCAL STORAGE
-                        localS.setItem(
-                            SAVE_KEY,
-                            json.dumps(project_data),
-                            key="save_next_scene"
+                        save_result = storage_request(
+                            method="POST",
+                            data={
+                                "project_data": project_data,
+                                "email": st.user.email
+                            }
                         )
+
+                        if not save_result.get("success"):
+                            st.error(
+                                "Cloudflare save failed: "
+                                + str(save_result)
+                            )
 
                         time.sleep(1.5)
                         st.rerun()
 
                     else:
-                        st.error("Scene generation failed. Please try again.")
+                        st.error(
+                            "Scene generation failed. Please try again."
+                        )
 
     # DOWNLOAD ALL GENERATED SCENES
     all_scenes_text = "\n\n".join(
@@ -1445,7 +1469,6 @@ if st.session_state.story:
             start=1
         )
     )
-    
 
     st.download_button(
         "⬇️ DOWNLOAD ALL GENERATED SCENES",
@@ -1453,25 +1476,8 @@ if st.session_state.story:
         file_name="all_movie_scenes.txt",
         mime="text/plain",
         key="download_all_generated_scenes"
-    )
-    
-                        
-
-# ================= DOWNLOAD ALL SCENES =================  
-
-all_scenes_text = "\n\n".join(  
-    f"================ SCENE {index} ================\n\n{scene}"  
-    for index, scene in enumerate(  
-        st.session_state.scenes,  
-        start=1  
-    )  
-)  
-
-st.download_button(  
-    "⬇️ DOWNLOAD ALL GENERATED SCENES",  
-    all_scenes_text,  
-    file_name="all_movie_scenes.txt",  
-    mime="text/plain"  
+            )
+            
 )
 
 
