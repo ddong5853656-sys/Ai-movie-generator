@@ -62,6 +62,7 @@ def create_cloudflare_token():
     return message + "." + encoded_signature
 
 
+
 def cloudflare_request(endpoint, method="GET", data=None):
 
     token = create_cloudflare_token()
@@ -90,6 +91,35 @@ def cloudflare_request(endpoint, method="GET", data=None):
             "error": str(error)
         }
 
+
+def storage_request(method="GET", data=None):
+
+    token = create_cloudflare_token()
+
+    worker_url = st.secrets["cloudflare"]["storage_worker_url"]
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+
+    try:
+        response = requests.request(
+            method=method,
+            url=worker_url + "/api/project",
+            headers=headers,
+            json=data,
+            timeout=30
+        )
+
+        return response.json()
+
+    except Exception as error:
+        return {
+            "success": False,
+            "error": str(error)
+    }
+        
 
 # =====================================
 # END CLOUDFLARE CONNECTION
