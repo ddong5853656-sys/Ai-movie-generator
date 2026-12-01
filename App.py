@@ -194,6 +194,7 @@ Bring your imagination to life with AI Movie Studio.
 # CLOUDFLARE DATABASE TEST
 # =====================================
 
+
 with st.expander("☁️ CLOUD DATABASE TEST"):
 
     test_title = st.text_input(
@@ -226,6 +227,34 @@ with st.expander("☁️ CLOUD DATABASE TEST"):
             )
         else:
             st.error(str(result))
+
+    st.divider()
+
+    if st.button("📂 LOAD TEST PROJECTS"):
+
+        result = cloudflare_request("/api/projects")
+
+        if result.get("success"):
+
+            projects = result.get("projects", [])
+
+            st.success(
+                f"Total Projects Found: {len(projects)}"
+            )
+
+            for project in projects:
+                st.write(
+                    "Movie:",
+                    project.get("movie_title", "Untitled")
+                )
+
+                st.caption(
+                    "Project ID: " + project.get("id", "")
+                )
+
+        else:
+            st.error(str(result))
+        
             
 # ================= GEMINI SECRET KEY =================
 
