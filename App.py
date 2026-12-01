@@ -147,6 +147,24 @@ if not st.user.is_logged_in:
 
 
 # =====================================
+# TEST CLOUDFLARE CONNECTION
+# =====================================
+
+if st.sidebar.button("🔗 TEST CLOUDFLARE CONNECTION"):
+
+    with st.spinner("Connecting to Cloudflare..."):
+
+        result = cloudflare_request("/api/me")
+
+    if result.get("success"):
+        st.sidebar.success("Cloudflare Connected Successfully!")
+        st.sidebar.write("User:", result["user"]["email"])
+
+    else:
+        st.sidebar.error("Connection Failed")
+        st.sidebar.write(result.get("error", "Unknown error"))
+        
+# =====================================
 # LOGGED-IN USER
 # =====================================
 
