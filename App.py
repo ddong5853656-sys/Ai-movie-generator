@@ -5,6 +5,10 @@ from google.genai import types
 import time
 import re
 import json
+import hmac
+import hashlib
+import base64
+import requests
 from streamlit_local_storage import LocalStorage
 st.set_page_config(
     page_title="AI Movie Studio",
