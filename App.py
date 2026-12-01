@@ -1378,39 +1378,39 @@ if st.session_state.story:
                     result = generate(prompt)
 
                     
-    if result:
-        # REPLACE PREVIOUS SCENE
-        st.session_state.scenes = [result]
-        st.session_state.scene_number += 1
+        if result:
+            # REPLACE PREVIOUS SCENE
+            st.session_state.scenes = [result]
+            st.session_state.scene_number += 1
 
-        # SAVE PROJECT DATA
-        project_data = {
-            "story": st.session_state.story,
-            "characters": st.session_state.characters,
-            "scenes": st.session_state.scenes,
-            "scene_number": st.session_state.scene_number,
-            "movie_context": st.session_state.movie_context,
-            "movie_title": st.session_state.movie_title,
-            "aspect_ratio": st.session_state.aspect_ratio,
-            "dialogue_language": st.session_state.get(
-                "dialogue_language", "English"
+            # SAVE PROJECT DATA
+            project_data = {
+                "story": st.session_state.story,
+                "characters": st.session_state.characters,
+                "scenes": st.session_state.scenes,
+                "scene_number": st.session_state.scene_number,
+                "movie_context": st.session_state.movie_context,
+                "movie_title": st.session_state.movie_title,
+                "aspect_ratio": st.session_state.aspect_ratio,
+                "dialogue_language": st.session_state.get(
+                    "dialogue_language", "English"
+                )
+            }
+
+            # SAVE TO LOCAL STORAGE
+            localS.setItem(
+                SAVE_KEY,
+                json.dumps(project_data),
+                key="save_next_scene"
             )
-        }
 
-        # SAVE TO LOCAL STORAGE
-        localS.setItem(
-            SAVE_KEY,
-            json.dumps(project_data),
-            key="save_next_scene"
-        )
+            time.sleep(1.5)
+            st.rerun()
 
-        time.sleep(1.5)
-        st.rerun()
-
-    else:
-        st.success(
-            "🎉 All planned movie scenes have been generated successfully!"
-        )
+        else:
+            st.success(
+                "🎉 All planned movie scenes have been generated successfully!"
+            )
 
     # DOWNLOAD ALL GENERATED SCENES
     all_scenes_text = "\n\n".join(
