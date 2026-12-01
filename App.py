@@ -1514,13 +1514,13 @@ if st.session_state.story:
         )
     )
 
-    st.download_button(
+        st.download_button(
         "⬇️ DOWNLOAD ALL GENERATED SCENES",
         all_scenes_text,
         file_name="all_movie_scenes.txt",
         mime="text/plain",
         key="download_all_generated_scenes"
-            )
+        )
             
 
 
