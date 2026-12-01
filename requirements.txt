@@ -1,5 +1,7 @@
+
 streamlit
 google-genai
 streamlit-local-storage
 requests
 Pillow
+Authlib
