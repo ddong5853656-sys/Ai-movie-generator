@@ -10,6 +10,88 @@ import hashlib
 import base64
 import requests
 from streamlit_local_storage import LocalStorage
+
+# =====================================
+# CLOUDFLARE SECURE API CONNECTION
+# =====================================
+
+def create_cloudflare_token():
+
+    secret = st.secrets["cloudflare"]["app_auth_secret"]
+
+    payload = {
+        "sub": st.user.sub,
+        "email": st.user.email,
+        "iat": int(time.time()),
+        "exp": int(time.time()) + 900
+    }
+
+    header = {
+        "alg": "HS256",
+        "typ": "JWT"
+    }
+
+    def encode_part(data):
+        raw = json.dumps(
+            data,
+            separators=(",", ":")
+        ).encode("utf-8")
+
+        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+    encoded_header = encode_part(header)
+    encoded_payload = encode_part(payload)
+
+    message = encoded_header + "." + encoded_payload
+
+    signature = hmac.new(
+        secret.encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256
+    ).digest()
+
+    encoded_signature = (
+        base64.urlsafe_b64encode(signature)
+        .decode()
+        .rstrip("=")
+    )
+
+    return message + "." + encoded_signature
+
+
+def cloudflare_request(endpoint, method="GET", data=None):
+
+    token = create_cloudflare_token()
+
+    worker_url = st.secrets["cloudflare"]["worker_url"]
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+
+    try:
+        response = requests.request(
+            method=method,
+            url=worker_url + endpoint,
+            headers=headers,
+            json=data,
+            timeout=30
+        )
+
+        return response.json()
+
+    except Exception as error:
+        return {
+            "success": False,
+            "error": str(error)
+        }
+
+
+# =====================================
+# END CLOUDFLARE CONNECTION
+# =====================================
+
 st.set_page_config(
     page_title="AI Movie Studio",
     page_icon="🎬",
