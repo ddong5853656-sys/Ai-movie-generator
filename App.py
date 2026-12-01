@@ -1377,52 +1377,58 @@ if st.session_state.story:
 
                     result = generate(prompt)
 
-                    if result:
-                        # REPLACE PREVIOUS SCENE
-                        st.session_state.scenes = [result]
-                        st.session_state.scene_number += 1
+                    
+    if result:
+        # REPLACE PREVIOUS SCENE
+        st.session_state.scenes = [result]
+        st.session_state.scene_number += 1
 
-                        project_data = {
-                            "story": st.session_state.story,
-                            "characters": st.session_state.characters,
-                            "scenes": st.session_state.scenes,
-                            "scene_number": st.session_state.scene_number,
-                            "movie_context": st.session_state.movie_context,
-                            "movie_title": st.session_state.movie_title,
-                            "aspect_ratio": st.session_state.aspect_ratio,
-                            "dialogue_language": st.session_state.get("dialogue_language", "English")
-                        }
-
-                        localS.setItem(
-                            SAVE_KEY,
-                            json.dumps(project_data),
-                            key="save_next_scene"
-                        )
-
-                        time.sleep(1.5)
-                        st.rerun()
-
-        else:
-            st.success(
-                "🎉 All planned movie scenes have been generated successfully!"
+        # SAVE PROJECT DATA
+        project_data = {
+            "story": st.session_state.story,
+            "characters": st.session_state.characters,
+            "scenes": st.session_state.scenes,
+            "scene_number": st.session_state.scene_number,
+            "movie_context": st.session_state.movie_context,
+            "movie_title": st.session_state.movie_title,
+            "aspect_ratio": st.session_state.aspect_ratio,
+            "dialogue_language": st.session_state.get(
+                "dialogue_language", "English"
             )
+        }
 
-        # DOWNLOAD ALL GENERATED SCENES
-        all_scenes_text = "\n\n".join(
-            f"================ SCENE {index} ================\n\n{scene}"
-            for index, scene in enumerate(
-                st.session_state.scenes,
-                start=1
-            )
+        # SAVE TO LOCAL STORAGE
+        localS.setItem(
+            SAVE_KEY,
+            json.dumps(project_data),
+            key="save_next_scene"
         )
 
-        st.download_button(
-    "⬇️ DOWNLOAD ALL GENERATED SCENES",
-    all_scenes_text,
-    file_name="all_movie_scenes.txt",
-    mime="text/plain",
-    key="download_all_generated_scenes"
+        time.sleep(1.5)
+        st.rerun()
+
+    else:
+        st.success(
+            "🎉 All planned movie scenes have been generated successfully!"
         )
+
+    # DOWNLOAD ALL GENERATED SCENES
+    all_scenes_text = "\n\n".join(
+        f"================ SCENE {index} ================\n\n{scene}"
+        for index, scene in enumerate(
+            st.session_state.scenes,
+            start=1
+        )
+    )
+
+    st.download_button(
+        "⬇️ DOWNLOAD ALL GENERATED SCENES",
+        all_scenes_text,
+        file_name="all_movie_scenes.txt",
+        mime="text/plain",
+        key="download_all_generated_scenes"
+    )
+    
                         
 
 # ================= DOWNLOAD ALL SCENES =================  
