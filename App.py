@@ -1484,7 +1484,6 @@ if st.session_state.story:
         key="download_all_generated_scenes"
             )
             
-)
 
 
 # ================= PROJECT PROGRESS =================
