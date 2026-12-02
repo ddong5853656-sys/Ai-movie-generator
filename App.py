@@ -1725,7 +1725,8 @@ Return the complete story with a title and clear story sections.
 
                 st.success("Complete story generated and saved.")
 
-    if st.session_state.story:
+    
+        if st.session_state.story:
 
         st.divider()
 
@@ -1744,21 +1745,19 @@ Return the complete story with a title and clear story sections.
             use_container_width=True,
         )
 
-                if st.button(
+        if st.button(
             "👥 CREATE CHARACTER BIBLE FROM STORY",
             use_container_width=True,
             type="primary",
         ):
             st.session_state["auto_generate_character_bible"] = True
             go("workspace", "Character Bible")
-            
+
     if st.button(
         "⬅️ BACK TO DASHBOARD",
         use_container_width=True,
     ):
-
         go("dashboard")
-
 
 # -------------------- SCRIPT GENERATOR --------------------
 
