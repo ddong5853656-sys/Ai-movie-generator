@@ -617,7 +617,7 @@ if st.session_state.studio_view == "projects":
     st.stop()
 
 
-# ============================================================
+        # ============================================================
 # VIEW 4 — WORKSPACE INTEGRATION
 # ============================================================
 
@@ -686,7 +686,6 @@ if st.session_state.studio_view == "workspace":
 
     # Existing Story, Character Bible and Scene Generator
     # code continues below this block.
-
 
 # =====================================
 # CLOUDFLARE DATABASE TEST
