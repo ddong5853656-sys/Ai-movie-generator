@@ -1233,3 +1233,787 @@ def show_project_settings():
         use_container_width=True,
     ):
         go("workspace")
+
+# ============================================================
+# PART 4 — AI IDEA STUDIO + STORY + SCRIPT + CHARACTER BIBLE
+# ============================================================
+
+
+# -------------------- IDEA HELPERS --------------------
+
+def parse_idea_list(raw_text):
+
+    ideas = []
+
+    for line in raw_text.splitlines():
+
+        line = line.strip()
+
+        if not line:
+            continue
+
+        # Remove common numbering and bullet formats.
+        line = re.sub(
+            r"^(?:IDEA\s*)?\d{1,2}\s*[\.\:\-\)]\s*",
+            "",
+            line,
+            flags=re.IGNORECASE,
+        )
+
+        line = re.sub(
+            r"^[-*•]+\s*",
+            "",
+            line,
+        )
+
+        if not line:
+            continue
+
+        if line.lower().startswith(
+            ("here are", "these are", "20 ideas", "new ideas")
+        ):
+            continue
+
+        if line not in ideas:
+            ideas.append(line)
+
+    return ideas[:20]
+
+
+def build_idea_prompt(mode, title="", master_prompt="", previous_ideas=None):
+
+    previous_ideas = previous_ideas or []
+
+    previous_text = "\n".join(
+        f"- {idea}" for idea in previous_ideas
+    )
+
+    if mode == "title":
+
+        creative_input = f"""
+PROJECT TITLE:
+{title}
+
+Create concepts inspired by this title.
+Do not simply repeat the title in every idea.
+Explore different possible genres, conflicts, worlds and emotional directions.
+"""
+
+    else:
+
+        creative_input = f"""
+USER MASTER PROMPT:
+{master_prompt}
+
+Respect the user's core concept, requirements, characters,
+genre and creative direction.
+
+Explore different interpretations without changing the
+essential idea supplied by the user.
+"""
+
+    return f"""
+
+You are an elite Hollywood development executive,
+screenwriter and original-story concept creator.
+
+TASK:
+Generate EXACTLY 20 genuinely different story or video ideas.
+
+{creative_input}
+
+LANGUAGE:
+Write the ideas in Roman Urdu using English letters only.
+Never use Urdu script.
+
+QUALITY REQUIREMENTS:
+
+1. Every idea must have a different central concept.
+2. Avoid repetitive plots, characters, locations and conflicts.
+3. Each idea must have a strong hook.
+4. Give each idea a memorable title.
+5. Add a short but meaningful story concept.
+6. Make concepts suitable for professional cinematic production.
+7. Avoid generic or predictable ideas.
+8. Use a mixture of emotional, suspenseful, adventurous,
+   mysterious, dramatic and original concepts where suitable.
+9. Do not copy existing famous movie plots.
+10. Do not add explanations outside the 20 ideas.
+
+PREVIOUS IDEAS TO AVOID:
+
+{previous_text if previous_text else "None."}
+
+Do not repeat, reword or slightly modify any previous idea.
+
+OUTPUT FORMAT:
+
+IDEA 1: [Unique Title] — [Short Roman Urdu concept]
+
+IDEA 2: [Unique Title] — [Short Roman Urdu concept]
+
+Continue in this exact format until IDEA 20.
+
+Return exactly 20 ideas.
+
+"""
+
+
+def generate_twenty_ideas(mode, title="", master_prompt=""):
+
+    if mode == "title" and not title.strip():
+
+        st.error("Please enter a project title first.")
+        return
+
+    if mode == "master" and not master_prompt.strip():
+
+        st.error("Please enter your Master Prompt first.")
+        return
+
+    existing = st.session_state.get("movie_ideas", [])
+
+    prompt = build_idea_prompt(
+        mode=mode,
+        title=title,
+        master_prompt=master_prompt,
+        previous_ideas=existing if mode == "more" else [],
+    )
+
+    with st.spinner("Creating 20 original cinematic ideas..."):
+
+        result = generate(prompt)
+
+    if not result:
+        return
+
+    new_ideas = parse_idea_list(result)
+
+    if len(new_ideas) < 10:
+
+        st.error(
+            "AI returned an incomplete idea list. "
+            "Please try generating again."
+        )
+        return
+
+    if mode == "more":
+
+        previous_normalized = {
+            str(item).strip().lower()
+            for item in existing
+        }
+
+        new_ideas = [
+            idea
+            for idea in new_ideas
+            if idea.strip().lower() not in previous_normalized
+        ]
+
+        if not new_ideas:
+
+            st.error(
+                "AI did not return sufficiently different ideas. "
+                "Please try again."
+            )
+            return
+
+        st.session_state.movie_ideas = existing + new_ideas
+
+    else:
+
+        st.session_state.movie_ideas = new_ideas
+
+    st.session_state.selected_movie_idea = ""
+
+    save_project(show_message=False)
+
+    st.success(
+        f"{len(new_ideas)} ideas generated successfully."
+    )
+
+
+# -------------------- IDEA STUDIO PAGE --------------------
+
+def show_idea_studio():
+
+    header()
+
+    st.markdown("## 💡 AI Idea Studio")
+
+    st.write(
+        "Generate original concepts in two different ways, "
+        "then ask for 20 more fresh ideas whenever you need inspiration."
+    )
+
+    mode = st.radio(
+        "Choose your idea generation method:",
+        [
+            "1. Generate from Title",
+            "2. Generate from Master Prompt",
+        ],
+        horizontal=False,
+        key="idea_generation_mode",
+    )
+
+    if mode == "1. Generate from Title":
+
+        idea_title = st.text_input(
+            "Movie / Video Title",
+            value=st.session_state.movie_title,
+            placeholder="Example: The Last Sunrise",
+            key="idea_title_input",
+        )
+
+        if st.button(
+            "🎬 GENERATE 20 IDEAS FROM TITLE",
+            use_container_width=True,
+            type="primary",
+        ):
+
+            generate_twenty_ideas(
+                mode="title",
+                title=idea_title,
+            )
+
+    else:
+
+        master_prompt = st.text_area(
+            "Your Master Prompt",
+            height=200,
+            placeholder=(
+                "Describe your concept, genre, characters, "
+                "world, conflict, emotional direction and anything "
+                "you want the AI to follow..."
+            ),
+            key="idea_master_prompt",
+        )
+
+        if st.button(
+            "✨ GENERATE 20 IDEAS FROM MASTER PROMPT",
+            use_container_width=True,
+            type="primary",
+        ):
+
+            generate_twenty_ideas(
+                mode="master",
+                master_prompt=master_prompt,
+            )
+
+    st.divider()
+
+    st.markdown("### Your Generated Ideas")
+
+    ideas = st.session_state.get("movie_ideas", [])
+
+    if ideas:
+
+        st.caption(
+            f"{len(ideas)} ideas currently available."
+        )
+
+        for index, idea in enumerate(ideas):
+
+            with st.container(border=True):
+
+                st.markdown(f"**Idea {index + 1}**")
+
+                st.write(idea)
+
+                if st.button(
+                    "✅ SELECT THIS IDEA",
+                    key=f"select_movie_idea_{index}",
+                    use_container_width=True,
+                ):
+
+                    st.session_state.selected_movie_idea = idea
+                    st.session_state.story_idea_input = idea
+
+                    # Transfer selected idea into the project context.
+                    st.session_state.movie_context = idea
+
+                    save_project(show_message=False)
+
+                    st.success(
+                        "Idea selected and transferred to your project."
+                    )
+
+                    go("workspace", "Story Generator")
+
+        st.divider()
+
+        if st.button(
+            "🔄 GENERATE 20 MORE DISTINCT IDEAS",
+            use_container_width=True,
+            type="primary",
+        ):
+
+            generate_twenty_ideas(mode="more")
+
+    else:
+
+        st.info(
+            "No ideas generated yet. Choose a method above to begin."
+        )
+
+    if st.session_state.selected_movie_idea:
+
+        st.divider()
+
+        st.markdown("### Selected Idea")
+
+        st.write(st.session_state.selected_movie_idea)
+
+        if st.button(
+            "📖 CONTINUE TO STORY GENERATOR",
+            use_container_width=True,
+        ):
+
+            go("workspace", "Story Generator")
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+
+        go("dashboard")
+
+
+# -------------------- STORY GENERATOR --------------------
+
+def show_story_generator():
+
+    header()
+
+    st.markdown("## 📖 Professional Story Generator")
+
+    st.caption(
+        "Create a complete cinematic story using your selected idea "
+        "or your own original concept."
+    )
+
+    title = st.text_input(
+        "Story Title",
+        value=st.session_state.movie_title,
+        key="story_generator_title",
+    )
+
+    idea = st.text_area(
+        "Story Idea / Master Concept",
+        value=(
+            st.session_state.story_idea_input
+            or st.session_state.movie_context
+        ),
+        height=160,
+        key="story_generator_idea",
+        placeholder="Enter your selected idea or describe your story...",
+    )
+
+    genre = st.selectbox(
+        "Genre",
+        [
+            "Adventure",
+            "Action",
+            "Sci-Fi",
+            "Fantasy",
+            "Drama",
+            "Thriller",
+            "Mystery",
+            "Horror",
+            "Romance",
+            "Comedy",
+            "Documentary",
+            "Family",
+            "Custom",
+        ],
+        key="story_generator_genre",
+    )
+
+    extra_direction = st.text_area(
+        "Additional Creative Instructions",
+        height=100,
+        placeholder=(
+            "Optional: Describe the main character, villain, "
+            "ending, atmosphere or special requirements."
+        ),
+        key="story_extra_direction",
+    )
+
+    if st.button(
+        "📖 GENERATE COMPLETE STORY",
+        use_container_width=True,
+        type="primary",
+    ):
+
+        if not title.strip():
+
+            st.error("Please enter a story title.")
+
+        elif not idea.strip():
+
+            st.error("Please provide a story idea or concept.")
+
+        else:
+
+            story_prompt = f"""
+
+You are a professional Hollywood screenwriter.
+
+Write a complete, original, cinematic story.
+
+PROJECT TITLE:
+{title}
+
+CATEGORY:
+{st.session_state.studio_category}
+
+GENRE:
+{genre}
+
+TARGET DURATION:
+{st.session_state.studio_duration}
+
+STORY CONCEPT:
+{idea}
+
+ADDITIONAL CREATIVE INSTRUCTIONS:
+{extra_direction or "Use your professional creative judgment."}
+
+DIALOGUE LANGUAGE:
+{dialogue_rule()}
+
+STORY REQUIREMENTS:
+
+- Create a compelling beginning, middle and ending.
+- Establish a strong central conflict.
+- Give the protagonist clear motivation and character development.
+- Create believable supporting characters and an effective antagonist
+  where appropriate.
+- Use cinematic visual storytelling.
+- Maintain logical cause and effect.
+- Build suspense and emotional engagement.
+- Avoid repetitive scenes and unnecessary exposition.
+- Avoid unexplained character or location changes.
+- Make the ending satisfying and connected to the story.
+- Do not write a summary instead of the complete story.
+- Keep the story appropriate to the selected project duration.
+- Write scene descriptions and narration in professional English.
+- Follow the selected dialogue language for all spoken dialogue.
+
+Return the complete story with a title and clear story sections.
+
+"""
+
+            with st.spinner("Writing your complete cinematic story..."):
+
+                result = generate(story_prompt)
+
+            if result:
+
+                st.session_state.movie_title = title.strip()
+                st.session_state.movie_title_input = title.strip()
+
+                st.session_state.story = result
+                st.session_state.story_idea_input = idea
+                st.session_state.movie_context = idea
+
+                st.session_state.characters = ""
+                st.session_state.scenes = []
+                st.session_state.scene_number = 0
+
+                save_project(show_message=True)
+
+                st.success("Complete story generated and saved.")
+
+    if st.session_state.story:
+
+        st.divider()
+
+        st.markdown("### Generated Story")
+
+        st.code(
+            st.session_state.story,
+            language="text",
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD STORY",
+            data=st.session_state.story,
+            file_name="AI_Movie_Story.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+        if st.button(
+            "👥 CREATE CHARACTER BIBLE FROM STORY",
+            use_container_width=True,
+        ):
+
+            go("workspace", "Character Bible")
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+
+        go("dashboard")
+
+
+# -------------------- SCRIPT GENERATOR --------------------
+
+def show_script_generator():
+
+    header()
+
+    st.markdown("## ✍️ Professional Script Generator")
+
+    st.caption(
+        "Convert your story into a structured production script."
+    )
+
+    if not st.session_state.story:
+
+        st.warning(
+            "Generate a story first before creating its script."
+        )
+
+        if st.button(
+            "OPEN STORY GENERATOR",
+            use_container_width=True,
+        ):
+
+            go("workspace", "Story Generator")
+
+        return
+
+    script_style = st.selectbox(
+        "Script Format",
+        [
+            "Cinematic Screenplay",
+            "Production Script",
+            "Dialogue-Focused Script",
+            "Short Video Script",
+            "Documentary Script",
+        ],
+        key="script_format",
+    )
+
+    if st.button(
+        "🎞️ GENERATE SCRIPT",
+        use_container_width=True,
+        type="primary",
+    ):
+
+        prompt = f"""
+
+You are an expert film and television scriptwriter.
+
+Convert the following complete story into a professional script.
+
+PROJECT:
+{st.session_state.movie_title}
+
+FORMAT:
+{script_style}
+
+DURATION:
+{st.session_state.studio_duration}
+
+STORY:
+{st.session_state.story}
+
+DIALOGUE LANGUAGE:
+{dialogue_rule()}
+
+REQUIREMENTS:
+
+- Preserve the original story and its ending.
+- Do not invent contradictory events.
+- Use professional screenplay formatting.
+- Clearly identify scenes and locations.
+- Identify characters before their dialogue.
+- Write visual actions in professional English.
+- Keep spoken dialogue in the selected language.
+- Make scene transitions logical.
+- Maintain character identity and continuity.
+- Avoid unnecessary dialogue and repetitive action.
+- Do not add production claims or fake technical metadata.
+
+Return the complete script.
+
+"""
+
+        with st.spinner("Creating professional screenplay..."):
+
+            result = generate(prompt)
+
+        if result:
+
+            st.session_state.generated_script = result
+
+            save_project(show_message=True)
+
+            st.success("Script generated and saved.")
+
+    if st.session_state.generated_script:
+
+        st.divider()
+
+        st.markdown("### Generated Script")
+
+        st.code(
+            st.session_state.generated_script,
+            language="text",
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD SCRIPT",
+            data=st.session_state.generated_script,
+            file_name="AI_Movie_Script.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+
+        go("dashboard")
+
+
+# -------------------- CHARACTER BIBLE --------------------
+
+def show_character_bible():
+
+    header()
+
+    st.markdown("## 👥 Professional Character Bible")
+
+    st.caption(
+        "Create consistent, production-ready character identities "
+        "for your cinematic project."
+    )
+
+    if not st.session_state.story:
+
+        st.warning(
+            "A complete story is required to generate its character bible."
+        )
+
+        if st.button(
+            "OPEN STORY GENERATOR",
+            use_container_width=True,
+        ):
+
+            go("workspace", "Story Generator")
+
+        return
+
+    character_instructions = st.text_area(
+        "Additional Character Instructions",
+        height=110,
+        placeholder=(
+            "Optional: Mention a specific character, appearance, "
+            "age range, costume or personality requirement."
+        ),
+        key="character_extra_instructions",
+    )
+
+    if st.button(
+        "👥 GENERATE CHARACTER BIBLE",
+        use_container_width=True,
+        type="primary",
+    ):
+
+        prompt = f"""
+
+You are a professional Hollywood character designer,
+casting director and visual continuity supervisor.
+
+Create a detailed CHARACTER BIBLE for this project.
+
+PROJECT TITLE:
+{st.session_state.movie_title}
+
+COMPLETE STORY:
+{st.session_state.story}
+
+ADDITIONAL USER INSTRUCTIONS:
+{character_instructions or "Use the story as the source of truth."}
+
+DIALOGUE LANGUAGE:
+{dialogue_rule()}
+
+FOR EVERY IMPORTANT CHARACTER INCLUDE:
+
+1. Character name.
+2. Exact approximate age as established by the story.
+3. Narrative role.
+4. Face shape and defining facial features.
+5. Skin tone, only where relevant to the story.
+6. Eye colour.
+7. Hair colour, style and length.
+8. Height and body build.
+9. Distinctive marks, scars or identifiers.
+10. Personality and behaviour.
+11. Clothing and footwear.
+12. Accessories and important equipment.
+13. Voice and speaking style.
+14. Character motivation.
+15. Relationships with other characters.
+
+STRICT CONTINUITY:
+
+- Never contradict the supplied story.
+- Do not invent unnecessary characters.
+- Do not change a character's age, face or physical identity.
+- Keep clothing and accessories consistent unless the story
+  explicitly changes them.
+- Distinguish permanent appearance from temporary dirt,
+  injuries, wet clothing or damage.
+- Give each character a clear and unique visual identity.
+- Avoid generic descriptions.
+- Make descriptions useful for photorealistic video generation.
+
+Return a complete, clearly organized Character Bible.
+
+"""
+
+        with st.spinner("Building the character identity bible..."):
+
+            result = generate(prompt)
+
+        if result:
+
+            st.session_state.characters = result
+
+            save_project(show_message=True)
+
+            st.success("Character Bible generated and saved.")
+
+    if st.session_state.characters:
+
+        st.divider()
+
+        st.markdown("### Character Bible")
+
+        st.code(
+            st.session_state.characters,
+            language="text",
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD CHARACTER BIBLE",
+            data=st.session_state.characters,
+            file_name="AI_Movie_Character_Bible.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+
+        go("dashboard")
