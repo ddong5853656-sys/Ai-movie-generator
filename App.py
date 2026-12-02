@@ -2856,3 +2856,38 @@ def show_workspace():
             use_container_width=True,
         ):
                 
+go("project_settings")
+
+
+# -------------------- MAIN APPLICATION ROUTER --------------------
+
+current_view = st.session_state.get(
+    "studio_view",
+    "dashboard",
+)
+
+if current_view == "dashboard":
+
+    show_dashboard()
+
+elif current_view == "new_project":
+
+    show_new_project()
+
+elif current_view == "my_projects":
+
+    show_my_projects()
+
+elif current_view == "project_settings":
+
+    show_project_settings()
+
+elif current_view == "workspace":
+
+    show_workspace()
+
+else:
+
+    st.session_state.studio_view = "dashboard"
+
+    show_dashboard()
