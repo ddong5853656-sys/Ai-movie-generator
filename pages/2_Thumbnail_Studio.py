@@ -266,31 +266,40 @@ def add_headline(image, headline):
 # USER INPUTS
 # ==========================================
 
+
 st.markdown("## 🎥 MOVIE DETAILS")
 
 movie_title = st.text_input(
     "Movie Title",
-    placeholder="Enter your movie title..."
+    placeholder="Enter your movie title...",
+    help="Enter the exact title of your movie."
 )
 
 story = st.text_area(
     "Movie Story / Summary",
     placeholder="Paste your movie story or a short summary...",
-    height=150
+    height=150,
+    help="Describe the actual story, important events and the main action."
 )
 
 characters = st.text_area(
     "Main Character Description",
-    placeholder="Describe the main character's face, clothes, age and appearance...",
-    height=120
+    placeholder=(
+        "Describe the character's exact face, hairstyle, "
+        "age, clothing, body appearance and accessories..."
+    ),
+    height=130,
+    help="Detailed character descriptions help maintain visual consistency."
 )
 
 headline = st.text_input(
     "Thumbnail Headline (Optional)",
-    placeholder="Example: THE LAST SURVIVOR"
+    placeholder="Example: THE LAST SURVIVOR",
+    help="Keep the headline short and powerful for better readability."
 )
 
 st.divider()
+
 
 # ==========================================
 # THUMBNAIL STYLE
