@@ -151,16 +151,17 @@ def add_headline(image, headline):
     image = image.convert("RGB")
     draw = ImageDraw.Draw(image)
 
-    image_width, image_height = image.size
+    W, H = image.size
 
-    # RESPONSIVE HEADLINE SETTINGS
-    max_width = min(650, int(image_width * 0.52))
-    max_text_height = int(image_height * 0.32)
+    # LARGE TITLE SETTINGS
+    max_width = int(W * 0.43)
+    max_height = int(H * 0.55)
 
-    font_size = max(28, int(image_width * 0.055))
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+    font_size = int(W * 0.105)
 
     try:
-        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
         font = ImageFont.truetype(font_path, font_size)
     except Exception:
         font = ImageFont.load_default()
@@ -169,95 +170,128 @@ def add_headline(image, headline):
     lines = []
     current_line = ""
 
-    # AUTOMATIC TEXT WRAPPING
+    # AUTOMATIC WORD WRAPPING
     for word in words:
 
-        test_line = (current_line + " " + word).strip()
+        test = (current_line + " " + word).strip()
+        box = draw.textbbox((0, 0), test, font=font)
 
-        box = draw.textbbox((0, 0), test_line, font=font)
-        text_width = box[2] - box[0]
-
-        if text_width <= max_width:
-            current_line = test_line
+        if box[2] - box[0] <= max_width:
+            current_line = test
         else:
             if current_line:
                 lines.append(current_line)
-
             current_line = word
 
     if current_line:
         lines.append(current_line)
 
-    # MAXIMUM 3 LINES
     lines = lines[:3]
 
-    # REDUCE FONT IF REQUIRED
+    # REDUCE FONT TO FIT
     while font_size > 24:
-
-        line_height = int(font_size * 1.25)
-        total_height = len(lines) * line_height
-
-        if total_height <= max_text_height:
-            break
-
-        font_size -= 2
 
         try:
             font = ImageFont.truetype(font_path, font_size)
         except Exception:
             break
 
-    line_height = int(font_size * 1.25)
+        line_boxes = [
+            draw.textbbox((0, 0), line, font=font)
+            for line in lines
+        ]
+
+        line_widths = [
+            box[2] - box[0] for box in line_boxes
+        ]
+
+        line_height = int(font_size * 1.2)
+        total_height = len(lines) * line_height
+
+        if (
+            max(line_widths, default=0) <= max_width
+            and total_height <= max_height
+        ):
+            break
+
+        font_size -= 3
+
+    # CREATE TRANSPARENT TEXT MASK
+    mask = Image.new("L", (W, H), 0)
+    mask_draw = ImageDraw.Draw(mask)
+
+    line_height = int(font_size * 1.2)
+
     total_height = len(lines) * line_height
 
-    # CALCULATE ACTUAL BACKGROUND WIDTH
-    text_widths = []
+    x = int(W * 0.045)
+    y = (H - total_height) // 2
 
-    for line in lines:
-        box = draw.textbbox((0, 0), line, font=font)
-        text_widths.append(box[2] - box[0])
+    # DARK SHADOW AND STRONG OUTLINE
+    for index, line in enumerate(lines):
 
-    background_width = max(text_widths) + 50
-    background_height = total_height + 35
+        text_y = y + index * line_height
 
-    # PLACE HEADLINE ON LEFT SIDE
-    x = max(20, int(image_width * 0.04))
-    y = max(25, (image_height - background_height) // 2)
+        mask_draw.text(
+            (x, text_y),
+            line,
+            font=font,
+            fill=255
+        )
 
-    # KEEP BACKGROUND INSIDE IMAGE
-    background_width = min(
-        background_width,
-        image_width - x - 20
-    )
-
-    draw.rounded_rectangle(
-        (
-            x - 12,
-            y - 12,
-            x + background_width,
-            y + background_height
-        ),
-        radius=16,
-        fill=(5, 10, 22)
-    )
-
-    # DRAW HEADLINE
-    text_y = y
-
-    for line in lines:
+        draw.text(
+            (x + 5, text_y + 6),
+            line,
+            font=font,
+            fill=(0, 0, 0),
+            stroke_width=10,
+            stroke_fill=(0, 0, 0)
+        )
 
         draw.text(
             (x, text_y),
             line,
             font=font,
             fill=(255, 255, 255),
-            stroke_width=2,
-            stroke_fill=(0, 0, 0)
+            stroke_width=5,
+            stroke_fill=(8, 12, 25)
         )
 
-        text_y += line_height
+    # VIBRANT MULTICOLOR GRADIENT
+    gradient = Image.new("RGB", (W, H))
+    pixels = gradient.load()
+
+    colors = [
+        (255, 224, 75),   # Golden yellow
+        (255, 135, 35),   # Orange
+        (255, 65, 125),   # Pink
+        (110, 220, 255)   # Cyan
+    ]
+
+    for px in range(W):
+        position = px / max(1, W - 1)
+        segment = position * (len(colors) - 1)
+
+        index = min(int(segment), len(colors) - 2)
+        blend = segment - index
+
+        c1 = colors[index]
+        c2 = colors[index + 1]
+
+        color = tuple(
+            int(c1[i] * (1 - blend) + c2[i] * blend)
+            for i in range(3)
+        )
+
+        for py in range(H):
+            pixels[px, py] = color
+
+    # APPLY COLOR ONLY INSIDE TEXT
+    image.paste(gradient, (0, 0), mask)
 
     return image
+        
+
     
             
 
