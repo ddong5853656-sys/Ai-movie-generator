@@ -618,75 +618,137 @@ if st.session_state.studio_view == "projects":
 
 
         # ============================================================
-# VIEW 4 — WORKSPACE INTEGRATION
+# WORKSPACE ROUTER — SEPARATE TOOL PAGES
 # ============================================================
+
+if "studio_selected_tool" not in st.session_state:
+    st.session_state.studio_selected_tool = "Story Generator"
+
+if "studio_view" not in st.session_state:
+    st.session_state.studio_view = "dashboard"
+
+
+def open_studio_tool(tool_name):
+    st.session_state.studio_selected_tool = tool_name
+    st.session_state.studio_view = "workspace"
+
+
+# ---------- WORKSPACE ROUTER ----------
 
 if st.session_state.studio_view == "workspace":
 
-    st.markdown("## 🎬 AI MOVIE STUDIO WORKSPACE")
+    tool = st.session_state.studio_selected_tool
 
-    # ---------- MAP DASHBOARD SETTINGS TO OLD GENERATOR ----------
+    st.markdown("## 🎬 AI MOVIE STUDIO")
+    st.markdown(f"### {tool}")
 
-    category = st.session_state.get("studio_category", "Movies")
-
-    if category == "Custom Project":
-        category = st.session_state.get(
-            "studio_custom_category", "Custom Project"
-        )
-
-    selected_duration = st.session_state.get(
-        "studio_duration", "10 Minutes"
-    )
-
-    if selected_duration == "Custom Duration":
-        selected_duration = st.session_state.get(
-            "studio_custom_duration", "10 Minutes"
-        )
-
-    aspect = st.session_state.get(
-        "studio_aspect_ratio", "16:9 Landscape"
-    )
-
-    aspect = "9:16" if aspect.startswith("9:16") else "16:9"
-
-    dialogue = st.session_state.get(
-        "studio_dialogue_language", "English"
-    )
-
-    # ---------- LEGACY GENERATOR SETTINGS ----------
-
-    st.session_state["aspect_ratio"] = aspect
-    st.session_state["dialogue_language"] = dialogue
-    st.session_state["movie_category"] = category
-    st.session_state["studio_project_duration"] = selected_duration
-
-    # ---------- WORKSPACE NAVIGATION ----------
-
-    if st.button("← BACK TO DASHBOARD", key="workspace_back_dashboard"):
+    if st.button("← DASHBOARD", key="router_dashboard"):
         st.session_state.studio_view = "dashboard"
         st.rerun()
 
     st.markdown("---")
 
-    st.markdown(f"**PROJECT CATEGORY:** {category}")
-    st.markdown(f"**PROJECT DURATION:** {selected_duration}")
-    st.markdown(f"**ASPECT RATIO:** {aspect}")
-    st.markdown(f"**DIALOGUE LANGUAGE:** {dialogue}")
-
-    st.markdown("---")
-
-    # ---------- TOOL SELECTION ----------
-
-    selected_tool = st.session_state.get(
-        "studio_selected_tool", "Story Generator"
+    # PROJECT SETTINGS
+    category = st.session_state.get("studio_category", "Movies")
+    duration = st.session_state.get("studio_duration", "10 Minutes")
+    aspect = st.session_state.get(
+        "studio_aspect_ratio", "16:9 Landscape"
+    )
+    dialogue = st.session_state.get(
+        "studio_dialogue_language", "English"
     )
 
-    if selected_tool:
-        st.markdown(f"### 🛠️ {selected_tool}")
+    st.session_state["aspect_ratio"] = (
+        "9:16" if aspect.startswith("9:16") else "16:9"
+    )
+    st.session_state["dialogue_language"] = dialogue
+    st.session_state["movie_category"] = category
+    st.session_state["studio_project_duration"] = duration
 
-    # Existing Story, Character Bible and Scene Generator
-    # code continues below this block.
+    st.caption(
+        f"Category: {category} | Duration: {duration} | "
+        f"Format: {aspect} | Dialogue: {dialogue}"
+    )
 
+    # ---------- TOOL ROUTES ----------
+
+    if tool == "Story Generator":
+        st.info("Create your complete movie story.")
+        # Existing STORY GENERATOR section goes here.
+
+    elif tool == "Script Generator":
+        st.info("Convert your story into a professional screenplay.")
+        st.text_area("Story input", key="script_story_input")
+        if st.button("GENERATE SCRIPT", key="generate_script"):
+            if not st.session_state.script_story_input.strip():
+                st.warning("Please enter a story first.")
+            else:
+                with st.spinner("Generating screenplay..."):
+                    script = generate(
+                        "Convert this story into a professional screenplay "
+                        "with scene headings, action and dialogue:\n\n"
+                        + st.session_state.script_story_input
+                    )
+                    if script:
+                        st.session_state["generated_script"] = script
+        if st.session_state.get("generated_script"):
+            st.code(st.session_state.generated_script)
+
+    elif tool == "Character Bible":
+        st.info("Create detailed, consistent character profiles.")
+        # Existing CHARACTER BIBLE section goes here.
+
+    elif tool == "Location & World Builder":
+        st.text_area("Describe your world", key="world_description")
+        if st.button("BUILD WORLD", key="build_world"):
+            with st.spinner("Building your world..."):
+                result = generate(
+                    "Create a detailed cinematic world and location bible. "
+                    "Include geography, architecture, atmosphere and locations:\n"
+                    + st.session_state.world_description
+                )
+                if result:
+                    st.session_state["generated_world"] = result
+        if st.session_state.get("generated_world"):
+            st.code(st.session_state.generated_world)
+
+    elif tool == "Object & Asset Generator":
+        st.text_area("Describe object or asset", key="asset_description")
+        if st.button("GENERATE ASSET DESCRIPTION", key="build_asset"):
+            with st.spinner("Creating asset details..."):
+                result = generate(
+                    "Create a professional cinematic asset design bible "
+                    "with appearance, materials, dimensions and continuity:\n"
+                    + st.session_state.asset_description
+                )
+                if result:
+                    st.session_state["generated_asset"] = result
+        if st.session_state.get("generated_asset"):
+            st.code(st.session_state.generated_asset)
+
+    elif tool == "Scene Generator":
+        st.info("Generate your movie scenes one by one.")
+        # Existing SCENE GENERATOR section goes here.
+
+    elif tool == "AI Idea Studio":
+        st.text_input("Project title", key="idea_studio_title")
+        if st.button("GENERATE IDEAS", key="idea_studio_generate"):
+            with st.spinner("Generating ideas..."):
+                result = generate(
+                    "Generate 20 original creative project ideas in Roman Urdu "
+                    "for: " + st.session_state.idea_studio_title
+                )
+                if result:
+                    st.session_state["idea_studio_results"] = result
+        if st.session_state.get("idea_studio_results"):
+            st.code(st.session_state.idea_studio_results)
+
+    elif tool == "Thumbnail Studio":
+        st.info("Thumbnail Studio is maintained in your separate page file.")
+        st.warning("Use your existing Thumbnail Studio page.")
+
+    st.stop()
+    
 # =====================================
 # CLOUDFLARE DATABASE TEST
 # =====================================
