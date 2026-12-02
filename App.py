@@ -618,32 +618,74 @@ if st.session_state.studio_view == "projects":
 
 
 # ============================================================
-# VIEW 4 — EXISTING STUDIO WORKSPACE
+# VIEW 4 — WORKSPACE INTEGRATION
 # ============================================================
 
 if st.session_state.studio_view == "workspace":
 
-    st.markdown("""
-    <div style="
-        padding: 12px 5px;
-        border-bottom: 1px solid rgba(243,198,106,0.25);
-    ">
-        <div style="color:#F3C66A;font-size:25px;font-weight:800;">
-            🎬 AI MOVIE STUDIO
-        </div>
-        <div style="color:#AAB8CC;font-size:13px;">
-            Your project workspace
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("## 🎬 AI MOVIE STUDIO WORKSPACE")
 
-    if st.button("← DASHBOARD", key="studio_workspace_dashboard"):
+    # ---------- MAP DASHBOARD SETTINGS TO OLD GENERATOR ----------
+
+    category = st.session_state.get("studio_category", "Movies")
+
+    if category == "Custom Project":
+        category = st.session_state.get(
+            "studio_custom_category", "Custom Project"
+        )
+
+    selected_duration = st.session_state.get(
+        "studio_duration", "10 Minutes"
+    )
+
+    if selected_duration == "Custom Duration":
+        selected_duration = st.session_state.get(
+            "studio_custom_duration", "10 Minutes"
+        )
+
+    aspect = st.session_state.get(
+        "studio_aspect_ratio", "16:9 Landscape"
+    )
+
+    aspect = "9:16" if aspect.startswith("9:16") else "16:9"
+
+    dialogue = st.session_state.get(
+        "studio_dialogue_language", "English"
+    )
+
+    # ---------- LEGACY GENERATOR SETTINGS ----------
+
+    st.session_state["aspect_ratio"] = aspect
+    st.session_state["dialogue_language"] = dialogue
+    st.session_state["movie_category"] = category
+    st.session_state["studio_project_duration"] = selected_duration
+
+    # ---------- WORKSPACE NAVIGATION ----------
+
+    if st.button("← BACK TO DASHBOARD", key="workspace_back_dashboard"):
         st.session_state.studio_view = "dashboard"
         st.rerun()
 
-    # Selected project settings are available in session_state.
-    # Existing generator code continues below this section.
-    
+    st.markdown("---")
+
+    st.markdown(f"**PROJECT CATEGORY:** {category}")
+    st.markdown(f"**PROJECT DURATION:** {selected_duration}")
+    st.markdown(f"**ASPECT RATIO:** {aspect}")
+    st.markdown(f"**DIALOGUE LANGUAGE:** {dialogue}")
+
+    st.markdown("---")
+
+    # ---------- TOOL SELECTION ----------
+
+    selected_tool = st.session_state.get(
+        "studio_selected_tool", "Story Generator"
+    )
+
+    if selected_tool:
+        st.markdown(f"### 🛠️ {selected_tool}")
+
+    # Existing Story, Character Bible and Scene Generator
+    # code continues below this block.
 
 
 # =====================================
