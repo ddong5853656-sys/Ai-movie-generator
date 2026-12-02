@@ -434,9 +434,10 @@ no watermark, no logos and absolutely no generated text.
 # GENERATE BUTTON
 # ==========================================
 
+ 
 if st.button(
     "✨ GENERATE CINEMATIC THUMBNAIL",
-    use_container_width=True
+    key="generate_cinematic_thumbnail"
 ):
 
     if not movie_title.strip():
@@ -463,18 +464,45 @@ if st.button(
                     io.BytesIO(image_bytes)
                 ).convert("RGB")
 
-                # Convert square artwork into 16:9.
-                image = ImageOps.fit(
-                    image,
+                # CREATE 16:9 CANVAS WITHOUT CROPPING CHARACTER
+                original = image.copy()
+
+                # Background fills the complete thumbnail.
+                background = ImageOps.fit(
+                    original,
                     (1280, 720),
-                    method=Image.Resampling.LANCZOS,
-                    centering=(0.5, 0.5)
+                    method=Image.Resampling.LANCZOS
                 )
 
+                # Resize original artwork without cutting off
+                # the character's head or body.
+                foreground = original.copy()
+                foreground.thumbnail(
+                    (1280, 720),
+                    Image.Resampling.LANCZOS
+                )
+
+                # Center complete artwork over the background.
+                x = (1280 - foreground.width) // 2
+                y = (720 - foreground.height) // 2
+
+                background.paste(
+                    foreground,
+                    (x, y)
+                )
+
+                image = background.convert("RGB")
+
+                # ADD OPTIONAL HEADLINE
                 image = add_headline(image, headline)
 
                 output = io.BytesIO()
-                image.save(output, format="PNG")
+
+                image.save(
+                    output,
+                    format="PNG",
+                    optimize=True
+                )
 
                 st.session_state.thumbnail_image = (
                     output.getvalue()
@@ -483,8 +511,29 @@ if st.button(
             st.success("Your thumbnail is ready!")
 
         except Exception as e:
-            st.error(f"Thumbnail generation failed: {e}")
+            st.error(
+                f"Thumbnail generation failed: {e}"
+            )
 
+
+# DISPLAY GENERATED THUMBNAIL
+if st.session_state.get("thumbnail_image"):
+
+    st.markdown("### 🎬 YOUR GENERATED THUMBNAIL")
+
+    st.image(
+        st.session_state.thumbnail_image,
+        use_container_width=True
+    )
+
+    st.download_button(
+        "⬇️ DOWNLOAD THUMBNAIL",
+        data=st.session_state.thumbnail_image,
+        file_name="cinematic_movie_thumbnail.png",
+        mime="image/png",
+        key="download_cinematic_thumbnail"
+                )
+    
 
 # ==========================================
 # DISPLAY AND DOWNLOAD
