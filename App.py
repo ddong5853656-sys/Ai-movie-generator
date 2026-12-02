@@ -1612,19 +1612,9 @@ def show_story_generator():
     genre = st.selectbox(
         "Genre",
         [
-            "Adventure",
-            "Action",
-            "Sci-Fi",
-            "Fantasy",
-            "Drama",
-            "Thriller",
-            "Mystery",
-            "Horror",
-            "Romance",
-            "Comedy",
-            "Documentary",
-            "Family",
-            "Custom",
+            "Adventure", "Action", "Sci-Fi", "Fantasy", "Drama",
+            "Thriller", "Mystery", "Horror", "Romance", "Comedy",
+            "Documentary", "Family", "Custom",
         ],
         key="story_generator_genre",
     )
@@ -1646,17 +1636,14 @@ def show_story_generator():
     ):
 
         if not title.strip():
-
             st.error("Please enter a story title.")
 
         elif not idea.strip():
-
             st.error("Please provide a story idea or concept.")
 
         else:
 
             story_prompt = f"""
-
 You are a professional Hollywood screenwriter.
 
 Write a complete, original, cinematic story.
@@ -1687,8 +1674,7 @@ STORY REQUIREMENTS:
 - Create a compelling beginning, middle and ending.
 - Establish a strong central conflict.
 - Give the protagonist clear motivation and character development.
-- Create believable supporting characters and an effective antagonist
-  where appropriate.
+- Create believable supporting characters and an effective antagonist.
 - Use cinematic visual storytelling.
 - Maintain logical cause and effect.
 - Build suspense and emotional engagement.
@@ -1701,22 +1687,18 @@ STORY REQUIREMENTS:
 - Follow the selected dialogue language for all spoken dialogue.
 
 Return the complete story with a title and clear story sections.
-
 """
 
             with st.spinner("Writing your complete cinematic story..."):
-
                 result = generate(story_prompt)
 
             if result:
 
                 st.session_state.movie_title = title.strip()
                 st.session_state.movie_title_input = title.strip()
-
                 st.session_state.story = result
                 st.session_state.story_idea_input = idea
                 st.session_state.movie_context = idea
-
                 st.session_state.characters = ""
                 st.session_state.scenes = []
                 st.session_state.scene_number = 0
@@ -1725,8 +1707,7 @@ Return the complete story with a title and clear story sections.
 
                 st.success("Complete story generated and saved.")
 
-    
-        if st.session_state.story:
+    if st.session_state.story:
 
         st.divider()
 
@@ -1758,7 +1739,7 @@ Return the complete story with a title and clear story sections.
         use_container_width=True,
     ):
         go("dashboard")
-
+            
 # -------------------- SCRIPT GENERATOR --------------------
 
 def show_script_generator():
