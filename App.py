@@ -1886,7 +1886,6 @@ def show_character_bible():
             "OPEN STORY GENERATOR",
             use_container_width=True,
         ):
-
             go("workspace", "Story Generator")
 
         return
@@ -1901,7 +1900,7 @@ def show_character_bible():
         key="character_extra_instructions",
     )
 
-        auto_generate = st.session_state.get(
+    auto_generate = st.session_state.get(
         "auto_generate_character_bible", False
     )
 
@@ -1916,7 +1915,6 @@ def show_character_bible():
         st.session_state["auto_generate_character_bible"] = False
 
         prompt = f"""
-
 You are a professional Hollywood character designer,
 casting director and visual continuity supervisor.
 
@@ -1966,7 +1964,6 @@ STRICT CONTINUITY:
 - Make descriptions useful for photorealistic video generation.
 
 Return a complete, clearly organized Character Bible.
-
 """
 
         with st.spinner("Building the character identity bible..."):
@@ -2010,7 +2007,6 @@ Return a complete, clearly organized Character Bible.
         "⬅️ BACK TO DASHBOARD",
         use_container_width=True,
     ):
-
         go("dashboard")
 
 # ============================================================
