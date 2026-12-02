@@ -356,77 +356,130 @@ st.divider()
 # ==========================================
 
 
+
 def build_prompt():
 
-    framing_instructions = {
-        "Cinematic Medium Shot (Head and Upper Body)": (
-            "Medium shot showing the complete head, shoulders and upper body. "
-            "Keep the entire head inside the frame with visible space above the hair."
-        ),
-        "Full Body Shot": (
-            "Show the complete character from head to feet. "
-            "Keep the entire body inside the frame without cropping."
-        ),
-        "Close-up Portrait": (
-            "Cinematic close-up showing the complete face and head. "
-            "Never crop the forehead, hair, chin or sides of the head."
-        ),
-        "Wide Cinematic Action Shot": (
-            "Wide shot showing the character performing the actual story action. "
-            "Keep the complete head and important body movements visible."
-        )
+    framing_options = {
+        "Cinematic Medium Shot (Head and Upper Body)":
+            "Medium shot showing complete head, shoulders and upper body.",
+        "Full Body Shot":
+            "Complete character visible from head to feet.",
+        "Close-up Portrait":
+            "Close-up portrait with the complete head, hair, face and chin visible.",
+        "Wide Cinematic Action Shot":
+            "Wide cinematic action shot showing the character and surrounding environment."
     }
 
-    selected_framing = framing_instructions.get(
+    selected_framing = framing_options.get(
         composition,
-        framing_instructions[
-            "Cinematic Medium Shot (Head and Upper Body)"
-        ]
+        "Medium shot showing complete head and upper body."
     )
 
-    prompt = f"""
-Create an ultra-professional, photorealistic Hollywood movie thumbnail.
+    title_text = str(movie_title).strip()[:100]
+    story_text = str(story).strip()
+    character_text = str(characters).strip()
 
-MOVIE: {movie_title}
+    # FIXED INSTRUCTIONS: NEVER CUT THESE OFF
+    prompt_start = f"""
+Create a premium photorealistic live-action Hollywood YouTube thumbnail.
+
+MOVIE: {title_text}
 GENRE: {genre}
 VISUAL STYLE: {style}
 
-STORY:
-{story[:500]}
+STORY MOMENT:
+"""
 
-EXACT MAIN CHARACTER APPEARANCE:
-{characters[:500]}
+    prompt_middle = """
+
+MAIN CHARACTER APPEARANCE:
+"""
+
+    prompt_end = f"""
 
 CAMERA AND COMPOSITION:
+16:9 landscape composition.
 {selected_framing}
+Place the main character on the RIGHT third of the image.
+Keep the LEFT third dark, clean and free for a separately added headline.
+Keep the complete head, hair, forehead, face and chin inside the frame.
+Leave visible space above the character's head.
+Do not crop important body parts.
 
-Place the main character prominently on the RIGHT side.
-Reserve clean, dark negative space on the LEFT for a headline.
-Keep the complete head inside the image boundaries.
-Never cut off the forehead, hair, face or chin.
-Maintain natural body proportions and realistic anatomy.
-
-STORY ACTION:
-Show one powerful, visually understandable moment taken directly
-from the supplied movie story. The character's pose, movement,
-facial expression and interaction must match that story moment.
+ACTION:
+Show one dramatic and visually powerful moment directly from the supplied story.
+The character's pose, movement and expression must match that story.
 Do not invent unrelated actions or random poses.
 
 VISUAL QUALITY:
-Photorealistic live-action Hollywood cinematography,
-natural realistic skin, detailed facial features,
-accurate clothing, dramatic cinematic lighting,
-professional color grading, atmospheric depth,
-strong visual contrast and premium movie-poster composition.
+Photorealistic live-action cinematography, realistic human anatomy,
+natural skin texture, detailed clothing, dramatic cinematic lighting,
+professional Hollywood color grading, strong visual depth.
 
-STRICT RULES:
-No cropped heads, no cut-off faces, no distorted anatomy,
-no extra limbs, no duplicated main character,
-no random characters, no cartoon, no illustration,
-no watermark, no logos and absolutely no generated text.
+STRICT NO-TEXT RULE:
+Absolutely NO TEXT, NO LETTERS, NO WORDS, NO TITLES,
+NO CAPTIONS, NO TYPOGRAPHY, NO CREDITS,
+NO WATERMARKS AND NO LOGOS.
+Do not write the movie title anywhere in the artwork.
+
+Avoid duplicated characters, distorted faces, extra limbs,
+cropped heads, cartoon and illustration styles.
 """
 
-    return prompt.strip()[:2000]
+    # Calculate available space without cutting fixed instructions.
+    available = (
+        2000
+        - len(prompt_start)
+        - len(prompt_middle)
+        - len(prompt_end)
+    )
+
+    available = max(0, available)
+
+    # Allocate available space between story and character details.
+    story_limit = min(
+        len(story_text),
+        available // 2
+    )
+
+    character_limit = min(
+        len(character_text),
+        available - story_limit
+    )
+
+    # Use any remaining space for the story.
+    remaining = available - story_limit - character_limit
+
+    extra_story = min(
+        remaining,
+        len(story_text) - story_limit
+    )
+
+    story_limit += extra_story
+    remaining -= extra_story
+
+    # Use any remaining space for character details.
+    character_limit += min(
+        remaining,
+        len(character_text) - character_limit
+    )
+
+    prompt = (
+        prompt_start
+        + story_text[:story_limit]
+        + prompt_middle
+        + character_text[:character_limit]
+        + prompt_end
+    )
+
+    # Final Cloudflare API length protection.
+    if len(prompt) > 2000:
+        raise ValueError("Thumbnail prompt exceeded the safe length limit.")
+
+    return prompt.strip()
+    
+        
+        
     
 
 
