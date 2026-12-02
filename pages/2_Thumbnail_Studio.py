@@ -333,12 +333,23 @@ style = st.selectbox(
     ]
 )
 
+composition = st.selectbox(
+    "Character Framing",
+    [
+        "Cinematic Medium Shot (Head and Upper Body)",
+        "Full Body Shot",
+        "Close-up Portrait",
+        "Wide Cinematic Action Shot"
+    ]
+)
+
 st.info(
-    "Output: 16:9 YouTube thumbnail. "
-    "AI artwork is adapted to 1280 × 720."
+    "Output: 16:9 YouTube thumbnail, 1280 × 720. "
+    "Character framing will follow your selected composition."
 )
 
 st.divider()
+
 
 # ==========================================
 # BUILD PROFESSIONAL PROMPT
