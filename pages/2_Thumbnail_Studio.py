@@ -355,45 +355,79 @@ st.divider()
 # BUILD PROFESSIONAL PROMPT
 # ==========================================
 
+
 def build_prompt():
 
+    framing_instructions = {
+        "Cinematic Medium Shot (Head and Upper Body)": (
+            "Medium shot showing the complete head, shoulders and upper body. "
+            "Keep the entire head inside the frame with visible space above the hair."
+        ),
+        "Full Body Shot": (
+            "Show the complete character from head to feet. "
+            "Keep the entire body inside the frame without cropping."
+        ),
+        "Close-up Portrait": (
+            "Cinematic close-up showing the complete face and head. "
+            "Never crop the forehead, hair, chin or sides of the head."
+        ),
+        "Wide Cinematic Action Shot": (
+            "Wide shot showing the character performing the actual story action. "
+            "Keep the complete head and important body movements visible."
+        )
+    }
+
+    selected_framing = framing_instructions.get(
+        composition,
+        framing_instructions[
+            "Cinematic Medium Shot (Head and Upper Body)"
+        ]
+    )
+
     prompt = f"""
-Create an ultra professional Hollywood movie thumbnail artwork.
+Create an ultra-professional, photorealistic Hollywood movie thumbnail.
 
-MOVIE TITLE: {movie_title}
-
+MOVIE: {movie_title}
 GENRE: {genre}
-
 VISUAL STYLE: {style}
 
 STORY:
-{story[:650]}
+{story[:500]}
 
-MAIN CHARACTER APPEARANCE:
-{characters[:550]}
+EXACT MAIN CHARACTER APPEARANCE:
+{characters[:500]}
 
-COMPOSITION:
-Wide cinematic landscape composition designed for a YouTube
-thumbnail. Main character prominently positioned on the right
-side of the frame. Leave clean dark negative space on the left
-for a headline to be added later.
+CAMERA AND COMPOSITION:
+{selected_framing}
 
-The character must match the supplied appearance description.
-Powerful emotional facial expression, dramatic cinematic lighting,
-realistic skin texture, detailed clothing, rich atmospheric depth,
-professional color grading, strong visual contrast,
-epic Hollywood movie-poster quality.
+Place the main character prominently on the RIGHT side.
+Reserve clean, dark negative space on the LEFT for a headline.
+Keep the complete head inside the image boundaries.
+Never cut off the forehead, hair, face or chin.
+Maintain natural body proportions and realistic anatomy.
 
-Make the image visually striking and immediately understandable.
+STORY ACTION:
+Show one powerful, visually understandable moment taken directly
+from the supplied movie story. The character's pose, movement,
+facial expression and interaction must match that story moment.
+Do not invent unrelated actions or random poses.
 
-IMPORTANT:
-Photorealistic live-action appearance.
-No cartoon, no illustration, no watermark, no logos,
-no random letters, no text, no duplicated characters,
-no distorted faces, no extra limbs.
+VISUAL QUALITY:
+Photorealistic live-action Hollywood cinematography,
+natural realistic skin, detailed facial features,
+accurate clothing, dramatic cinematic lighting,
+professional color grading, atmospheric depth,
+strong visual contrast and premium movie-poster composition.
+
+STRICT RULES:
+No cropped heads, no cut-off faces, no distorted anatomy,
+no extra limbs, no duplicated main character,
+no random characters, no cartoon, no illustration,
+no watermark, no logos and absolutely no generated text.
 """
 
-    return prompt[:2000]
+    return prompt.strip()
+    
 
 
 # ==========================================
