@@ -206,20 +206,444 @@ st.sidebar.caption(st.user.name)
 if st.sidebar.button("🚪 LOG OUT", use_container_width=True):
     st.logout()
 
-# =====================================
-# MOVIE STUDIO DASHBOARD
-# =====================================
 
-st.title("AI Movie Studio")
+# ============================================================
+# AI MOVIE STUDIO — PROFESSIONAL DASHBOARD
+# ============================================================
 
+import streamlit as st
+
+# ---------- DASHBOARD STATE ----------
+if "studio_view" not in st.session_state:
+    st.session_state.studio_view = "dashboard"
+
+if "studio_category" not in st.session_state:
+    st.session_state.studio_category = "Movies"
+
+if "studio_duration" not in st.session_state:
+    st.session_state.studio_duration = "10 Minutes"
+
+if "studio_aspect_ratio" not in st.session_state:
+    st.session_state.studio_aspect_ratio = "16:9 Landscape"
+
+if "studio_dialogue_language" not in st.session_state:
+    st.session_state.studio_dialogue_language = "English"
+
+if "studio_custom_category" not in st.session_state:
+    st.session_state.studio_custom_category = ""
+
+if "studio_selected_tool" not in st.session_state:
+    st.session_state.studio_selected_tool = ""
+
+# ---------- PROFESSIONAL THEME ----------
 st.markdown("""
-Create cinematic movies with AI.
+<style>
+.stApp {
+    background:
+        radial-gradient(ellipse at top left, #172747 0%, transparent 45%),
+        linear-gradient(135deg, #080E1D 0%, #0B1428 55%, #101B32 100%);
+    color: #F4F5F8;
+}
 
-Generate original movie stories, detailed character designs,
-and professional scene-by-scene video prompts.
+.block-container {
+    max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
 
-Bring your imagination to life with AI Movie Studio.
-""")
+h1, h2, h3 {
+    color: #F3C66A !important;
+}
+
+.stMarkdown p {
+    color: #C5CDDA;
+}
+
+div.stButton > button {
+    background: linear-gradient(135deg, #F3C66A, #C89535);
+    color: #101827 !important;
+    border: 1px solid #F5D58A;
+    border-radius: 10px;
+    min-height: 43px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+div.stButton > button:hover {
+    background: linear-gradient(135deg, #FFE19A, #E0AC4B);
+    border-color: #FFE19A;
+    color: #080E1D !important;
+    transform: translateY(-2px);
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(20, 35, 61, 0.75);
+    border: 1px solid rgba(243, 198, 106, 0.22);
+    border-radius: 14px;
+}
+
+.stTextInput input, .stSelectbox div[data-baseweb="select"] {
+    background-color: #132541 !important;
+    color: white !important;
+    border-radius: 8px;
+}
+
+label {
+    color: #E7C77F !important;
+    font-weight: 600 !important;
+}
+
+hr {
+    border-color: rgba(243, 198, 106, 0.2);
+}
+
+.stCaption {
+    color: #9DAABD !important;
+}
+
+@media (max-width: 700px) {
+    .block-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# ---------- DASHBOARD HEADER ----------
+def studio_header():
+    st.markdown("""
+    <div style="
+        padding: 22px 10px 15px 10px;
+        text-align: center;
+    ">
+        <div style="
+            font-size: 13px;
+            letter-spacing: 5px;
+            color: #D6AD58;
+            font-weight: 700;
+        ">YOUR CREATIVE WORKSPACE</div>
+
+        <h1 style="
+            font-size: clamp(30px, 5vw, 48px);
+            margin: 10px 0 5px 0;
+            color: #F3C66A;
+            font-weight: 800;
+        ">🎬 AI MOVIE STUDIO</h1>
+
+        <p style="
+            color: #B8C4D6;
+            font-size: 15px;
+        ">Imagine. Create. Direct. Bring Your Stories to Life.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# ---------- NAVIGATION ----------
+def studio_card(title, description, button_text, view, key):
+    with st.container(border=True):
+        st.markdown(f"### {title}")
+        st.caption(description)
+
+        if st.button(button_text, key=key, use_container_width=True):
+            st.session_state.studio_view = view
+            st.rerun()
+
+
+# ============================================================
+# VIEW 1 — MAIN DASHBOARD
+# ============================================================
+
+if st.session_state.studio_view == "dashboard":
+
+    studio_header()
+
+    st.markdown("---")
+    st.markdown("### ✨ Your Studio")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        studio_card(
+            "🎬 Create New Project",
+            "Start a brand-new movie, short film or creative project.",
+            "＋ CREATE PROJECT",
+            "create",
+            "studio_create_project"
+        )
+
+    with col2:
+        studio_card(
+            "📁 My Projects",
+            "View and manage your saved projects.",
+            "OPEN MY PROJECTS",
+            "projects",
+            "studio_my_projects"
+        )
+
+    col3, col4 = st.columns(2)
+
+    with col3:
+        studio_card(
+            "▶ Continue Working",
+            "Return to your existing movie creation workflow.",
+            "CONTINUE",
+            "workspace",
+            "studio_continue"
+        )
+
+    with col4:
+        studio_card(
+            "💡 AI Idea Studio",
+            "Explore new ideas for movies, videos and stories.",
+            "EXPLORE IDEAS",
+            "workspace",
+            "studio_idea_studio"
+        )
+
+    st.markdown("---")
+    st.markdown("### 🎥 Creative Tools")
+
+    tools = [
+        ("📖 Story Generator", "Create complete original stories."),
+        ("📝 Script Generator", "Create scripts and dialogues."),
+        ("👤 Character Bible", "Design consistent characters."),
+        ("🌍 Location & World Builder", "Build locations and fictional worlds."),
+        ("🧰 Object & Asset Generator", "Create props, objects and assets."),
+        ("🎞️ Scene Generator", "Generate cinematic scene prompts."),
+        ("🖼️ Thumbnail Studio", "Create professional thumbnails.")
+    ]
+
+    for start in range(0, len(tools), 2):
+        cols = st.columns(2)
+
+        for index, col in enumerate(cols):
+            tool_index = start + index
+
+            if tool_index < len(tools):
+                name, description = tools[tool_index]
+
+                with col:
+                    with st.container(border=True):
+                        st.markdown(f"#### {name}")
+                        st.caption(description)
+
+                        if st.button(
+                            "OPEN TOOL",
+                            key=f"studio_tool_{tool_index}",
+                            use_container_width=True
+                        ):
+                            st.session_state.studio_selected_tool = name
+                            st.session_state.studio_view = "workspace"
+                            st.rerun()
+
+    st.markdown("---")
+    st.markdown("### 📂 Recent Projects")
+
+    st.info(
+        "Your saved project cards will appear here. "
+        "They will be connected to your existing Cloudflare D1 "
+        "project storage in the project-library integration step."
+    )
+
+    st.markdown("---")
+
+    st.caption(
+        "AI MOVIE STUDIO  •  Your Complete Creative Production Workspace"
+    )
+
+    # Dashboard ke neeche existing generator display nahi hoga.
+    st.stop()
+
+
+# ============================================================
+# VIEW 2 — CREATE NEW PROJECT
+# ============================================================
+
+if st.session_state.studio_view == "create":
+
+    studio_header()
+
+    if st.button("← BACK TO DASHBOARD", key="studio_back_create"):
+        st.session_state.studio_view = "dashboard"
+        st.rerun()
+
+    st.markdown("---")
+    st.markdown("## 🚀 Create Your New Project")
+    st.caption("Choose your project type and production settings.")
+
+    categories = [
+        "Movies",
+        "Short Films",
+        "YouTube Videos",
+        "Stories",
+        "Documentaries",
+        "Animation",
+        "Advertisements",
+        "Educational Videos",
+        "Custom Project"
+    ]
+
+    st.markdown("### 1. Project Category")
+
+    selected_category = st.selectbox(
+        "Choose a category",
+        categories,
+        key="studio_category_select"
+    )
+
+    custom_category = ""
+
+    if selected_category == "Custom Project":
+        custom_category = st.text_input(
+            "Enter your own category",
+            placeholder="Example: Wildlife Adventure, Space Exploration...",
+            key="studio_custom_category_input"
+        )
+
+    st.markdown("---")
+    st.markdown("### 2. Video Duration")
+
+    durations = [
+        "20 Seconds",
+        "30 Seconds",
+        "40 Seconds",
+        "50 Seconds",
+        "60 Seconds",
+        "3 Minutes",
+        "5 Minutes",
+        "10 Minutes",
+        "15 Minutes",
+        "20 Minutes",
+        "30 Minutes",
+        "45 Minutes",
+        "60 Minutes",
+        "Custom Duration"
+    ]
+
+    selected_duration = st.selectbox(
+        "Select video duration",
+        durations,
+        key="studio_duration_select"
+    )
+
+    custom_duration = ""
+
+    if selected_duration == "Custom Duration":
+        custom_duration = st.text_input(
+            "Enter custom duration",
+            placeholder="Example: 90 seconds or 25 minutes",
+            key="studio_custom_duration_input"
+        )
+
+    st.markdown("---")
+    st.markdown("### 3. Design Settings")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        aspect_ratio = st.selectbox(
+            "Video Aspect Ratio",
+            ["16:9 Landscape", "9:16 Portrait"],
+            key="studio_aspect_select"
+        )
+
+    with col2:
+        dialogue_language = st.selectbox(
+            "Dialogue Language",
+            ["English", "Roman Urdu"],
+            key="studio_dialogue_select"
+        )
+
+    st.markdown("---")
+
+    if st.button(
+        "🚀 START MY PROJECT",
+        key="studio_start_project",
+        use_container_width=True
+    ):
+
+        if selected_category == "Custom Project" and not custom_category.strip():
+            st.error("Please enter your custom project category.")
+
+        elif selected_duration == "Custom Duration" and not custom_duration.strip():
+            st.error("Please enter your custom video duration.")
+
+        else:
+            st.session_state.studio_category = (
+                custom_category.strip()
+                if selected_category == "Custom Project"
+                else selected_category
+            )
+
+            st.session_state.studio_duration = (
+                custom_duration.strip()
+                if selected_duration == "Custom Duration"
+                else selected_duration
+            )
+
+            st.session_state.studio_aspect_ratio = aspect_ratio
+            st.session_state.studio_dialogue_language = dialogue_language
+
+            st.session_state.studio_view = "workspace"
+            st.rerun()
+
+    st.stop()
+
+
+# ============================================================
+# VIEW 3 — MY PROJECTS
+# ============================================================
+
+if st.session_state.studio_view == "projects":
+
+    studio_header()
+
+    if st.button("← BACK TO DASHBOARD", key="studio_back_projects"):
+        st.session_state.studio_view = "dashboard"
+        st.rerun()
+
+    st.markdown("---")
+    st.markdown("## 📁 My Projects")
+
+    st.info(
+        "The project library will display your real saved projects "
+        "with thumbnails, titles, categories, durations, last-updated "
+        "dates and Open / Continue controls when connected to the "
+        "existing D1 project-loading function."
+    )
+
+    st.stop()
+
+
+# ============================================================
+# VIEW 4 — EXISTING STUDIO WORKSPACE
+# ============================================================
+
+if st.session_state.studio_view == "workspace":
+
+    st.markdown("""
+    <div style="
+        padding: 12px 5px;
+        border-bottom: 1px solid rgba(243,198,106,0.25);
+    ">
+        <div style="color:#F3C66A;font-size:25px;font-weight:800;">
+            🎬 AI MOVIE STUDIO
+        </div>
+        <div style="color:#AAB8CC;font-size:13px;">
+            Your project workspace
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if st.button("← DASHBOARD", key="studio_workspace_dashboard"):
+        st.session_state.studio_view = "dashboard"
+        st.rerun()
+
+    # Selected project settings are available in session_state.
+    # Existing generator code continues below this section.
+    
 
 
 # =====================================
