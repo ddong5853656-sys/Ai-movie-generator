@@ -1,4 +1,3 @@
-
 import streamlit as st
 import requests
 import base64
@@ -143,73 +142,124 @@ def generate_thumbnail(prompt):
 # ADD HEADLINE TO THUMBNAIL
 # ==========================================
 
+
 def add_headline(image, headline):
 
-    if not headline.strip():
+    if not headline or not headline.strip():
         return image
 
     image = image.convert("RGB")
     draw = ImageDraw.Draw(image)
 
+    image_width, image_height = image.size
+
+    # RESPONSIVE HEADLINE SETTINGS
+    max_width = min(650, int(image_width * 0.52))
+    max_text_height = int(image_height * 0.32)
+
+    font_size = max(28, int(image_width * 0.055))
+
     try:
-        font = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            66
-        )
+        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        font = ImageFont.truetype(font_path, font_size)
     except Exception:
         font = ImageFont.load_default()
 
-    max_width = 520
     words = headline.upper().split()
     lines = []
     current_line = ""
 
+    # AUTOMATIC TEXT WRAPPING
     for word in words:
-        test_line = (
-            current_line + " " + word
-        ).strip()
 
-        box = draw.textbbox(
-            (0, 0), test_line, font=font
-        )
+        test_line = (current_line + " " + word).strip()
 
-        if box[2] - box[0] <= max_width:
+        box = draw.textbbox((0, 0), test_line, font=font)
+        text_width = box[2] - box[0]
+
+        if text_width <= max_width:
             current_line = test_line
         else:
             if current_line:
                 lines.append(current_line)
+
             current_line = word
 
     if current_line:
         lines.append(current_line)
 
+    # MAXIMUM 3 LINES
     lines = lines[:3]
 
-    line_height = 82
+    # REDUCE FONT IF REQUIRED
+    while font_size > 24:
+
+        line_height = int(font_size * 1.25)
+        total_height = len(lines) * line_height
+
+        if total_height <= max_text_height:
+            break
+
+        font_size -= 2
+
+        try:
+            font = ImageFont.truetype(font_path, font_size)
+        except Exception:
+            break
+
+    line_height = int(font_size * 1.25)
     total_height = len(lines) * line_height
 
-    x = 55
-    y = max(55, (image.height - total_height) // 2)
+    # CALCULATE ACTUAL BACKGROUND WIDTH
+    text_widths = []
 
-    # Dark text background
+    for line in lines:
+        box = draw.textbbox((0, 0), line, font=font)
+        text_widths.append(box[2] - box[0])
+
+    background_width = max(text_widths) + 50
+    background_height = total_height + 35
+
+    # PLACE HEADLINE ON LEFT SIDE
+    x = max(20, int(image_width * 0.04))
+    y = max(25, (image_height - background_height) // 2)
+
+    # KEEP BACKGROUND INSIDE IMAGE
+    background_width = min(
+        background_width,
+        image_width - x - 20
+    )
+
     draw.rounded_rectangle(
-        (30, y - 25, 620, y + total_height + 15),
-        radius=18,
+        (
+            x - 12,
+            y - 12,
+            x + background_width,
+            y + background_height
+        ),
+        radius=16,
         fill=(5, 10, 22)
     )
 
+    # DRAW HEADLINE
+    text_y = y
+
     for line in lines:
+
         draw.text(
-            (x, y),
+            (x, text_y),
             line,
             font=font,
             fill=(255, 255, 255),
-            stroke_width=3,
+            stroke_width=2,
             stroke_fill=(0, 0, 0)
         )
-        y += line_height
+
+        text_y += line_height
 
     return image
+    
+            
 
 
 # ==========================================
