@@ -718,3 +718,518 @@ Dialogue language:
 Return only the complete scene prompt.
 
 """
+
+# ============================================================
+# PART 3 — DASHBOARD + PROJECT CREATION + PROJECT CENTER
+# ============================================================
+
+
+# -------------------- STUDIO CATEGORIES --------------------
+
+STUDIO_CATEGORIES = [
+    "Movies",
+    "Short Films",
+    "YouTube Videos",
+    "Stories",
+    "Documentaries",
+    "Animation",
+    "Advertisements",
+    "Educational Videos",
+    "Custom Project",
+]
+
+
+STUDIO_DURATIONS = [
+    "20 Seconds",
+    "30 Seconds",
+    "40 Seconds",
+    "50 Seconds",
+    "60 Seconds",
+    "3 Minutes",
+    "5 Minutes",
+    "10 Minutes",
+    "15 Minutes",
+    "20 Minutes",
+    "30 Minutes",
+    "45 Minutes",
+    "60 Minutes",
+    "Custom Duration",
+]
+
+
+STUDIO_TOOLS = [
+    ("💡", "AI Idea Studio", "Generate original concepts and story ideas."),
+    ("📖", "Story Generator", "Create complete cinematic stories."),
+    ("✍️", "Script Generator", "Build scripts with scenes and dialogue."),
+    ("👥", "Character Bible", "Create and preserve character identities."),
+    ("🌍", "Location & World Builder", "Design locations and fictional worlds."),
+    ("🎒", "Object & Asset Generator", "Define important objects and visual assets."),
+    ("🎬", "Scene Generator", "Generate cinematic video scenes."),
+    ("🖼️", "Thumbnail Studio", "Prepare thumbnail concepts and prompts."),
+]
+
+
+# -------------------- PROJECT RESET --------------------
+
+def start_new_project(
+    title,
+    category,
+    duration,
+    aspect_ratio,
+    dialogue_language,
+):
+
+    # Reset only project content.
+    # Keep login, API connections and global app settings intact.
+
+    st.session_state.movie_title = title.strip() or "UNTITLED PROJECT"
+    st.session_state.movie_title_input = st.session_state.movie_title
+
+    st.session_state.story = ""
+    st.session_state.characters = ""
+    st.session_state.scenes = []
+    st.session_state.scene_number = 0
+    st.session_state.movie_context = ""
+
+    st.session_state.movie_ideas = []
+    st.session_state.selected_movie_idea = ""
+    st.session_state.story_idea_input = ""
+
+    st.session_state.generated_script = ""
+    st.session_state.generated_world = ""
+    st.session_state.generated_asset = ""
+
+    st.session_state.studio_category = category
+    st.session_state.studio_duration = duration
+    st.session_state.studio_aspect_ratio = aspect_ratio
+    st.session_state.studio_dialogue_language = dialogue_language
+
+    st.session_state.saved_project_loaded = True
+    st.session_state.project_id = ""
+
+    st.session_state.studio_selected_tool = "Story Generator"
+    st.session_state.studio_view = "workspace"
+
+    # Save initial project to Cloudflare.
+    # Existing endpoint currently supports one active project per user.
+    save_project(show_message=False)
+
+    st.rerun()
+
+
+# -------------------- DASHBOARD --------------------
+
+def show_dashboard():
+
+    header()
+
+    st.markdown("## Welcome to Your Creative Studio")
+
+    st.write(
+        "Create movies, short films, stories, documentaries, "
+        "YouTube videos and other cinematic projects."
+    )
+
+    st.divider()
+
+    left, right = st.columns(2)
+
+    with left:
+
+        st.markdown("### 🚀 Start Creating")
+
+        if st.button(
+            "➕ CREATE NEW PROJECT",
+            use_container_width=True,
+            type="primary",
+        ):
+            go("new_project")
+
+    with right:
+
+        st.markdown("### 📂 Your Workspace")
+
+        if st.button(
+            "📁 MY PROJECT",
+            use_container_width=True,
+        ):
+            go("my_projects")
+
+    st.divider()
+
+    st.markdown("### Continue Working")
+
+    has_content = any([
+        bool(st.session_state.story),
+        bool(st.session_state.characters),
+        bool(st.session_state.scenes),
+        bool(st.session_state.generated_script),
+        bool(st.session_state.generated_world),
+        bool(st.session_state.generated_asset),
+    ])
+
+    if has_content:
+
+        st.info(
+            f"Your current project: "
+            f"**{st.session_state.movie_title}**"
+        )
+
+        if st.button(
+            "▶️ CONTINUE CURRENT PROJECT",
+            use_container_width=True,
+        ):
+            go("workspace")
+
+    else:
+
+        st.caption(
+            "No active project is currently open. "
+            "Create a project to begin."
+        )
+
+    st.divider()
+
+    st.markdown("### 🎥 Choose a Creative Tool")
+
+    columns = st.columns(2)
+
+    for index, item in enumerate(STUDIO_TOOLS):
+
+        emoji, tool_name, description = item
+
+        with columns[index % 2]:
+
+            with st.container(border=True):
+
+                st.markdown(f"### {emoji} {tool_name}")
+
+                st.caption(description)
+
+                if st.button(
+                    f"OPEN {tool_name.upper()}",
+                    key=f"dashboard_tool_{index}",
+                    use_container_width=True,
+                ):
+
+                    if not has_content:
+                        st.warning(
+                            "Please create a project first."
+                        )
+                        st.session_state.studio_view = "new_project"
+                        st.rerun()
+
+                    else:
+                        go("workspace", tool_name)
+
+    st.divider()
+
+    st.markdown("### 🌟 Project Types")
+
+    category_columns = st.columns(3)
+
+    for index, category in enumerate(STUDIO_CATEGORIES):
+
+        with category_columns[index % 3]:
+
+            if st.button(
+                category,
+                key=f"category_{index}",
+                use_container_width=True,
+            ):
+
+                st.session_state.studio_category = category
+                go("new_project")
+
+
+# -------------------- NEW PROJECT PAGE --------------------
+
+def show_new_project():
+
+    header()
+
+    st.markdown("## ➕ Create a New Project")
+
+    st.write(
+        "Choose your project type and basic settings. "
+        "You can change creative settings later."
+    )
+
+    st.warning(
+        "Cloudflare storage is currently configured for one active "
+        "project per account. Starting and saving a new project may "
+        "replace the previously saved active project. "
+        "Multi-project storage requires a Cloudflare Worker and D1 upgrade."
+    )
+
+    with st.form("new_project_form"):
+
+        project_title = st.text_input(
+            "Project Title",
+            value="",
+            placeholder="Enter your movie or video title",
+        )
+
+        category = st.selectbox(
+            "Project Category",
+            STUDIO_CATEGORIES,
+            index=(
+                STUDIO_CATEGORIES.index(
+                    st.session_state.studio_category
+                )
+                if st.session_state.studio_category in STUDIO_CATEGORIES
+                else 0
+            ),
+        )
+
+        duration = st.selectbox(
+            "Project Duration",
+            STUDIO_DURATIONS,
+            index=(
+                STUDIO_DURATIONS.index(
+                    st.session_state.studio_duration
+                )
+                if st.session_state.studio_duration in STUDIO_DURATIONS
+                else 6
+            ),
+        )
+
+        custom_duration = ""
+
+        if duration == "Custom Duration":
+
+            custom_duration = st.text_input(
+                "Custom Duration",
+                placeholder="Example: 25 minutes or 90 seconds",
+            )
+
+        aspect_ratio = st.selectbox(
+            "Video Aspect Ratio",
+            [
+                "16:9 Landscape",
+                "9:16 Portrait",
+            ],
+            index=(
+                1
+                if st.session_state.studio_aspect_ratio.startswith("9:16")
+                else 0
+            ),
+        )
+
+        dialogue_language = st.selectbox(
+            "Dialogue Language",
+            [
+                "English",
+                "Roman Urdu",
+            ],
+            index=(
+                1
+                if st.session_state.studio_dialogue_language == "Roman Urdu"
+                else 0
+            ),
+        )
+
+        submitted = st.form_submit_button(
+            "🚀 CREATE PROJECT",
+            use_container_width=True,
+        )
+
+        if submitted:
+
+            if not project_title.strip():
+
+                st.error("Please enter a project title.")
+
+            elif duration == "Custom Duration" and not custom_duration.strip():
+
+                st.error("Please enter your custom duration.")
+
+            else:
+
+                final_duration = (
+                    custom_duration.strip()
+                    if duration == "Custom Duration"
+                    else duration
+                )
+
+                start_new_project(
+                    title=project_title,
+                    category=category,
+                    duration=final_duration,
+                    aspect_ratio=aspect_ratio,
+                    dialogue_language=dialogue_language,
+                )
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+        go("dashboard")
+
+
+# -------------------- MY PROJECT PAGE --------------------
+
+def show_my_projects():
+
+    header()
+
+    st.markdown("## 📁 My Projects")
+
+    st.caption(
+        "Your account's currently stored Cloudflare project."
+    )
+
+    result = storage_request("GET")
+
+    if result.get("success"):
+
+        saved_project = result.get("project")
+
+        if isinstance(saved_project, dict):
+
+            saved_title = saved_project.get(
+                "movie_title",
+                "Untitled Project",
+            )
+
+            st.markdown("### 🎬 " + str(saved_title))
+
+            st.write(
+                "Category: "
+                + str(saved_project.get("studio_category", "Not specified"))
+            )
+
+            st.write(
+                "Duration: "
+                + str(saved_project.get("studio_duration", "Not specified"))
+            )
+
+            saved_scenes = saved_project.get("scenes", [])
+
+            st.write(
+                "Saved scenes: "
+                + str(len(saved_scenes) if isinstance(saved_scenes, list) else 0)
+            )
+
+            if st.button(
+                "▶️ OPEN SAVED PROJECT",
+                use_container_width=True,
+            ):
+
+                for key, value in saved_project.items():
+
+                    if key in DEFAULTS or key in st.session_state:
+                        st.session_state[key] = value
+
+                st.session_state.saved_project_loaded = True
+
+                go("workspace")
+
+        else:
+
+            st.info(
+                "No saved project was returned by Cloudflare."
+            )
+
+    else:
+
+        st.error(
+            "Could not retrieve your Cloudflare project: "
+            + str(result.get("error", result))
+        )
+
+    st.divider()
+
+    if st.button(
+        "➕ CREATE NEW PROJECT",
+        use_container_width=True,
+    ):
+        go("new_project")
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+        go("dashboard")
+
+
+# -------------------- PROJECT SETTINGS PAGE --------------------
+
+def show_project_settings():
+
+    header()
+
+    st.markdown("## ⚙️ Project Settings")
+
+    st.text_input(
+        "Project Title",
+        key="movie_title_input",
+    )
+
+    selected_category = st.selectbox(
+        "Project Category",
+        STUDIO_CATEGORIES,
+        index=(
+            STUDIO_CATEGORIES.index(st.session_state.studio_category)
+            if st.session_state.studio_category in STUDIO_CATEGORIES
+            else 0
+        ),
+        key="settings_category",
+    )
+
+    selected_duration = st.selectbox(
+        "Project Duration",
+        STUDIO_DURATIONS,
+        index=(
+            STUDIO_DURATIONS.index(st.session_state.studio_duration)
+            if st.session_state.studio_duration in STUDIO_DURATIONS
+            else 6
+        ),
+        key="settings_duration",
+    )
+
+    selected_ratio = st.selectbox(
+        "Aspect Ratio",
+        ["16:9 Landscape", "9:16 Portrait"],
+        index=(
+            1
+            if st.session_state.studio_aspect_ratio.startswith("9:16")
+            else 0
+        ),
+        key="settings_ratio",
+    )
+
+    selected_language = st.selectbox(
+        "Dialogue Language",
+        ["English", "Roman Urdu"],
+        index=(
+            1
+            if st.session_state.studio_dialogue_language == "Roman Urdu"
+            else 0
+        ),
+        key="settings_language",
+    )
+
+    if st.button(
+        "💾 SAVE PROJECT SETTINGS",
+        use_container_width=True,
+    ):
+
+        st.session_state.movie_title = (
+            st.session_state.movie_title_input.strip()
+            or "UNTITLED PROJECT"
+        )
+
+        st.session_state.studio_category = selected_category
+        st.session_state.studio_duration = selected_duration
+        st.session_state.studio_aspect_ratio = selected_ratio
+        st.session_state.studio_dialogue_language = selected_language
+
+        if save_project(show_message=True):
+            st.success("Project settings updated.")
+
+    if st.button(
+        "⬅️ BACK TO WORKSPACE",
+        use_container_width=True,
+    ):
+        go("workspace")
