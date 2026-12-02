@@ -426,7 +426,7 @@ no random characters, no cartoon, no illustration,
 no watermark, no logos and absolutely no generated text.
 """
 
-    return prompt.strip()
+    return prompt.strip()[:2000]
     
 
 
