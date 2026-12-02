@@ -2017,3 +2017,842 @@ Return a complete, clearly organized Character Bible.
     ):
 
         go("dashboard")
+
+# ============================================================
+# PART 5 — WORLD BUILDER + ASSET GENERATOR + SCENE GENERATOR
+#          + THUMBNAIL STUDIO + COMPLETE WORKSPACE ROUTER
+# ============================================================
+
+
+# -------------------- IDEA STUDIO: MORE IDEAS IMPROVEMENT --------------------
+# Preserve the original title or master prompt for future idea batches.
+
+if "idea_source_mode" not in st.session_state:
+    st.session_state.idea_source_mode = "title"
+
+if "idea_source_text" not in st.session_state:
+    st.session_state.idea_source_text = ""
+
+
+# Replace the earlier function so More Ideas uses the original input.
+def generate_twenty_ideas(mode, title="", master_prompt=""):
+
+    existing = st.session_state.get("movie_ideas", [])
+
+    if mode == "title":
+
+        if not title.strip():
+            st.error("Please enter a project title first.")
+            return
+
+        st.session_state.idea_source_mode = "title"
+        st.session_state.idea_source_text = title.strip()
+
+        prompt = build_idea_prompt(
+            mode="title",
+            title=title,
+        )
+
+    elif mode == "master":
+
+        if not master_prompt.strip():
+            st.error("Please enter your Master Prompt first.")
+            return
+
+        st.session_state.idea_source_mode = "master"
+        st.session_state.idea_source_text = master_prompt.strip()
+
+        prompt = build_idea_prompt(
+            mode="master",
+            master_prompt=master_prompt,
+        )
+
+    else:
+
+        source_mode = st.session_state.idea_source_mode
+        source_text = st.session_state.idea_source_text
+
+        if not source_text.strip():
+            st.error(
+                "Generate your first batch of ideas before asking for more."
+            )
+            return
+
+        if source_mode == "title":
+
+            prompt = build_idea_prompt(
+                mode="title",
+                title=source_text,
+                previous_ideas=existing,
+            )
+
+        else:
+
+            prompt = build_idea_prompt(
+                mode="master",
+                master_prompt=source_text,
+                previous_ideas=existing,
+            )
+
+        prompt += """
+
+IMPORTANT:
+Return 20 completely new ideas.
+Do not repeat previous ideas or use slightly changed versions.
+Every new idea must have a different central conflict and concept.
+"""
+
+    with st.spinner("Generating 20 original ideas..."):
+
+        result = generate(prompt)
+
+    if not result:
+        return
+
+    new_ideas = parse_idea_list(result)
+
+    if len(new_ideas) < 20:
+
+        st.error(
+            f"Only {len(new_ideas)} ideas were recognized. "
+            "Please try again to get a complete batch of 20."
+        )
+        return
+
+    if mode == "more":
+
+        previous_normalized = {
+            str(item).strip().lower()
+            for item in existing
+        }
+
+        new_ideas = [
+            idea
+            for idea in new_ideas
+            if idea.strip().lower() not in previous_normalized
+        ]
+
+        if len(new_ideas) < 20:
+
+            st.warning(
+                "Some ideas were duplicates. "
+                "Please generate another batch for 20 fresh ideas."
+            )
+
+            if new_ideas:
+                st.session_state.movie_ideas = existing + new_ideas
+                save_project(show_message=False)
+
+            return
+
+        st.session_state.movie_ideas = existing + new_ideas
+
+    else:
+
+        st.session_state.movie_ideas = new_ideas
+
+    st.session_state.selected_movie_idea = ""
+
+    save_project(show_message=False)
+
+    st.success("20 ideas generated and saved to your project.")
+
+
+# -------------------- LOCATION & WORLD BUILDER --------------------
+
+def show_world_builder():
+
+    header()
+
+    st.markdown("## 🌍 Location & World Builder")
+
+    st.write(
+        "Design the visual world of your project, including "
+        "locations, environments, atmosphere and geography."
+    )
+
+    world_direction = st.text_area(
+        "World / Location Requirements",
+        height=150,
+        placeholder=(
+            "Describe the world you want: modern city, desert planet, "
+            "historical kingdom, futuristic civilization, real locations, "
+            "climate, architecture or atmosphere..."
+        ),
+        key="world_builder_direction",
+    )
+
+    world_style = st.selectbox(
+        "World Design Style",
+        [
+            "Realistic Hollywood Cinematic",
+            "Photorealistic Sci-Fi",
+            "Historical Realism",
+            "Fantasy Realism",
+            "Documentary Realism",
+            "Stylized Animation",
+            "Custom",
+        ],
+        key="world_builder_style",
+    )
+
+    if st.button(
+        "🌍 BUILD PROJECT WORLD",
+        use_container_width=True,
+        type="primary",
+    ):
+
+        if not st.session_state.story:
+
+            st.error(
+                "Generate a story first so the world matches your project."
+            )
+
+        else:
+
+            prompt = f"""
+
+You are an expert production designer, location scout,
+world-building artist and cinematic environment director.
+
+PROJECT:
+{st.session_state.movie_title}
+
+COMPLETE STORY:
+{st.session_state.story}
+
+USER WORLD REQUIREMENTS:
+{world_direction or "Create a world based on the story."}
+
+VISUAL STYLE:
+{world_style}
+
+Create a professional WORLD AND LOCATION BIBLE.
+
+Include:
+
+1. Overall world identity and visual language.
+2. Geographic structure and important regions.
+3. Every important story location.
+4. Architecture and environmental details.
+5. Weather, climate and natural conditions.
+6. Time-of-day possibilities.
+7. Lighting and colour atmosphere.
+8. Important visual landmarks.
+9. How locations connect geographically.
+10. Location-specific continuity rules.
+11. Distinct visual identity for every location.
+12. Practical cinematic environment descriptions.
+
+QUALITY RULES:
+
+- Locations must serve the actual story.
+- Do not repeat the same environment unnecessarily.
+- Avoid introducing locations that contradict the story.
+- Keep geography logical.
+- Preserve important location details between scenes.
+- Use professional live-action cinematic descriptions.
+- Avoid cartoon-like or artificial environments unless requested.
+- Do not add characters or story events.
+
+Return a detailed, production-ready World and Location Bible.
+
+"""
+
+            with st.spinner("Designing your cinematic world..."):
+
+                result = generate(prompt)
+
+            if result:
+
+                st.session_state.generated_world = result
+
+                save_project(show_message=True)
+
+                st.success("World and locations generated and saved.")
+
+    if st.session_state.generated_world:
+
+        st.divider()
+
+        st.markdown("### Generated World Bible")
+
+        st.code(
+            st.session_state.generated_world,
+            language="text",
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD WORLD BIBLE",
+            data=st.session_state.generated_world,
+            file_name="AI_Movie_World_Bible.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+
+        go("dashboard")
+
+
+# -------------------- OBJECT & ASSET GENERATOR --------------------
+
+def show_asset_generator():
+
+    header()
+
+    st.markdown("## 🎒 Object & Asset Generator")
+
+    st.write(
+        "Create a consistent visual reference bible for important "
+        "objects, weapons, vehicles, costumes, technology and props."
+    )
+
+    asset_requirements = st.text_area(
+        "Asset Requirements",
+        height=140,
+        placeholder=(
+            "Describe the important objects or assets. "
+            "Example: a futuristic communication device, "
+            "a special sword, a damaged vehicle..."
+        ),
+        key="asset_generator_requirements",
+    )
+
+    if st.button(
+        "🎒 GENERATE ASSET BIBLE",
+        use_container_width=True,
+        type="primary",
+    ):
+
+        if not st.session_state.story:
+
+            st.error(
+                "Generate a story first so the assets match the project."
+            )
+
+        else:
+
+            prompt = f"""
+
+You are a professional Hollywood prop designer,
+costume department supervisor and visual continuity director.
+
+PROJECT:
+{st.session_state.movie_title}
+
+STORY:
+{st.session_state.story}
+
+CHARACTER BIBLE:
+{st.session_state.characters or "Not generated yet."}
+
+WORLD BIBLE:
+{st.session_state.generated_world or "Not generated yet."}
+
+USER REQUIREMENTS:
+{asset_requirements or "Identify important assets from the story."}
+
+Create a detailed OBJECT AND ASSET BIBLE.
+
+For every important asset include:
+
+1. Asset name.
+2. Purpose in the story.
+3. Exact physical appearance.
+4. Shape, size and proportions.
+5. Materials and surface finish.
+6. Colour and distinctive markings.
+7. Age, condition and damage.
+8. Who owns or uses it.
+9. How it is handled.
+10. Continuity requirements.
+11. Any story-related changes.
+12. A professional photorealistic visual prompt.
+
+RULES:
+
+- Preserve the story's established objects.
+- Do not invent unnecessary powerful objects or weapons.
+- Keep object scale and design consistent.
+- Track damage and changes logically.
+- Avoid changing an object's appearance between scenes.
+- Do not assign an asset to the wrong character.
+- Use professional production design language.
+
+Return a structured, production-ready Asset Bible.
+
+"""
+
+            with st.spinner("Designing project assets..."):
+
+                result = generate(prompt)
+
+            if result:
+
+                st.session_state.generated_asset = result
+
+                save_project(show_message=True)
+
+                st.success("Asset Bible generated and saved.")
+
+    if st.session_state.generated_asset:
+
+        st.divider()
+
+        st.markdown("### Generated Asset Bible")
+
+        st.code(
+            st.session_state.generated_asset,
+            language="text",
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD ASSET BIBLE",
+            data=st.session_state.generated_asset,
+            file_name="AI_Movie_Asset_Bible.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+
+        go("dashboard")
+
+
+# -------------------- SCENE GENERATOR --------------------
+
+def show_scene_generator():
+
+    header()
+
+    st.markdown("## 🎬 Professional Scene Generator")
+
+    st.caption(
+        "Generate one cinematic scene at a time with continuity "
+        "and Cloudflare project saving."
+    )
+
+    if not st.session_state.story:
+
+        st.warning(
+            "A complete story is required before generating scenes."
+        )
+
+        if st.button(
+            "OPEN STORY GENERATOR",
+            use_container_width=True,
+        ):
+
+            go("workspace", "Story Generator")
+
+        return
+
+    if not st.session_state.characters:
+
+        st.warning(
+            "For stronger character consistency, generate the Character Bible first."
+        )
+
+        if st.button(
+            "CREATE CHARACTER BIBLE",
+            use_container_width=True,
+        ):
+
+            go("workspace", "Character Bible")
+
+    st.markdown(
+        f"**Project:** {st.session_state.movie_title}"
+    )
+
+    st.markdown(
+        f"**Latest generated scene:** {st.session_state.scene_number}"
+    )
+
+    scene_length = st.selectbox(
+        "Scene Duration",
+        [
+            "5 seconds",
+            "8 seconds",
+            "10 seconds",
+            "12 seconds",
+            "15 seconds",
+            "20 seconds",
+        ],
+        index=2,
+        key="scene_generator_length",
+    )
+
+    st.session_state.project_scene_length = scene_length
+
+    if st.session_state.scenes:
+
+        st.markdown("### Latest Saved Scene")
+
+        st.code(
+            st.session_state.scenes[-1],
+            language="text",
+        )
+
+        st.caption(
+            "The next generated scene will use this scene "
+            "as its continuity reference."
+        )
+
+    else:
+
+        st.info(
+            "No scene has been generated yet. "
+            "Your first scene will begin the visual sequence."
+        )
+
+    generate_label = (
+        "🎬 GENERATE SCENE 1"
+        if not st.session_state.scenes
+        else f"🎬 GENERATE SCENE {st.session_state.scene_number + 1}"
+    )
+
+    if st.button(
+        generate_label,
+        use_container_width=True,
+        type="primary",
+    ):
+
+        previous_scene = (
+            st.session_state.scenes[-1]
+            if st.session_state.scenes
+            else None
+        )
+
+        next_scene_number = (
+            st.session_state.scene_number + 1
+        )
+
+        prompt = build_scene_prompt(
+            scene_number=next_scene_number,
+            previous_scene=previous_scene,
+        )
+
+        with st.spinner(
+            f"Generating cinematic scene {next_scene_number}..."
+        ):
+
+            result = generate(prompt)
+
+        if result:
+
+            # Rolling-save behavior:
+            # Keep only the latest generated scene in the active scene slot.
+            st.session_state.scenes = [result]
+
+            st.session_state.scene_number = next_scene_number
+
+            saved = save_project(show_message=True)
+
+            if saved:
+
+                st.success(
+                    f"Scene {next_scene_number} generated and saved."
+                )
+
+            else:
+
+                st.warning(
+                    "Scene generated in this session, but Cloudflare "
+                    "did not confirm the save. Do not close the app "
+                    "until you retry saving."
+                )
+
+            st.rerun()
+
+    if st.session_state.scenes:
+
+        st.divider()
+
+        st.markdown("### Latest Scene Output")
+
+        st.code(
+            st.session_state.scenes[-1],
+            language="text",
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD LATEST SCENE",
+            data=st.session_state.scenes[-1],
+            file_name=f"Scene_{st.session_state.scene_number}.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+        if st.button(
+            "💾 SAVE LATEST SCENE AGAIN",
+            use_container_width=True,
+        ):
+
+            save_project(show_message=True)
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+
+        go("dashboard")
+
+
+# -------------------- THUMBNAIL STUDIO --------------------
+
+def show_thumbnail_studio():
+
+    header()
+
+    st.markdown("## 🖼️ Thumbnail Studio")
+
+    st.caption(
+        "Create professional thumbnail concepts and image-generation prompts."
+    )
+
+    if not st.session_state.story:
+
+        st.warning(
+            "Generate a story or project concept first."
+        )
+
+        if st.button(
+            "OPEN STORY GENERATOR",
+            use_container_width=True,
+        ):
+
+            go("workspace", "Story Generator")
+
+        return
+
+    thumbnail_style = st.selectbox(
+        "Thumbnail Style",
+        [
+            "Hollywood Cinematic",
+            "Fantasy Adventure",
+            "Sci-Fi Action",
+            "Emotional Drama",
+            "Mystery Thriller",
+            "Documentary",
+            "YouTube Viral Style",
+        ],
+        key="thumbnail_style",
+    )
+
+    thumbnail_text = st.text_input(
+        "Thumbnail Text (Optional)",
+        placeholder="Example: THE FINAL BATTLE",
+        key="thumbnail_text",
+    )
+
+    if st.button(
+        "✨ GENERATE THUMBNAIL PROMPT",
+        use_container_width=True,
+        type="primary",
+    ):
+
+        prompt = f"""
+
+You are an award-winning Hollywood poster artist
+and professional YouTube thumbnail art director.
+
+PROJECT TITLE:
+{st.session_state.movie_title}
+
+STORY:
+{st.session_state.story}
+
+CHARACTERS:
+{st.session_state.characters or "Use only characters established in the story."}
+
+STYLE:
+{thumbnail_style}
+
+OPTIONAL THUMBNAIL TEXT:
+{thumbnail_text or "No mandatory text."}
+
+Create one highly detailed image-generation prompt.
+
+Requirements:
+
+- Strong focal point.
+- Clear visual storytelling.
+- Professional cinematic composition.
+- Dramatic but believable lighting.
+- Photorealistic live-action appearance.
+- Accurate character appearance.
+- Clear separation between foreground and background.
+- Strong visual contrast.
+- Readable negative space for title text when required.
+- Avoid clutter and unnecessary characters.
+- Do not create misleading story elements.
+- Do not alter character age or identity.
+- Use the project's selected aspect ratio:
+  {st.session_state.studio_aspect_ratio}
+
+Return only the finished thumbnail image prompt.
+
+"""
+
+        with st.spinner("Creating thumbnail concept..."):
+
+            result = generate(prompt)
+
+        if result:
+
+            st.session_state.thumbnail_prompt = result
+
+            save_project(show_message=False)
+
+            st.success("Thumbnail prompt created.")
+
+    if st.session_state.get("thumbnail_prompt"):
+
+        st.markdown("### Thumbnail Image Prompt")
+
+        st.code(
+            st.session_state.thumbnail_prompt,
+            language="text",
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD THUMBNAIL PROMPT",
+            data=st.session_state.thumbnail_prompt,
+            file_name="AI_Movie_Thumbnail_Prompt.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+        st.info(
+            "This tool currently creates a professional image prompt. "
+            "It does not render an actual thumbnail image."
+        )
+
+    if st.button(
+        "⬅️ BACK TO DASHBOARD",
+        use_container_width=True,
+    ):
+
+        go("dashboard")
+
+
+# -------------------- WORKSPACE --------------------
+
+def show_workspace():
+
+    header()
+
+    st.markdown(
+        f"## 🎬 {st.session_state.movie_title}"
+    )
+
+    st.caption(
+        f"{st.session_state.studio_category}  |  "
+        f"{st.session_state.studio_duration}  |  "
+        f"{st.session_state.studio_aspect_ratio}"
+    )
+
+    if st.button(
+        "💾 SAVE PROJECT TO CLOUDFLARE",
+        use_container_width=True,
+    ):
+
+        save_project(show_message=True)
+
+    st.divider()
+
+    tool_names = [
+        "AI Idea Studio",
+        "Story Generator",
+        "Script Generator",
+        "Character Bible",
+        "Location & World Builder",
+        "Object & Asset Generator",
+        "Scene Generator",
+        "Thumbnail Studio",
+    ]
+
+    current_tool = st.session_state.studio_selected_tool
+
+    if current_tool not in tool_names:
+        current_tool = "Story Generator"
+
+    selected_tool = st.selectbox(
+        "Select Studio Tool",
+        tool_names,
+        index=tool_names.index(current_tool),
+        key="workspace_tool_selector",
+    )
+
+    st.session_state.studio_selected_tool = selected_tool
+
+    st.divider()
+
+    if selected_tool == "AI Idea Studio":
+
+        show_idea_studio()
+
+    elif selected_tool == "Story Generator":
+
+        show_story_generator()
+
+    elif selected_tool == "Script Generator":
+
+        show_script_generator()
+
+    elif selected_tool == "Character Bible":
+
+        show_character_bible()
+
+    elif selected_tool == "Location & World Builder":
+
+        show_world_builder()
+
+    elif selected_tool == "Object & Asset Generator":
+
+        show_asset_generator()
+
+    elif selected_tool == "Scene Generator":
+
+        show_scene_generator()
+
+    elif selected_tool == "Thumbnail Studio":
+
+        show_thumbnail_studio()
+
+    st.divider()
+
+    nav1, nav2, nav3 = st.columns(3)
+
+    with nav1:
+
+        if st.button(
+            "🏠 DASHBOARD",
+            use_container_width=True,
+        ):
+
+            go("dashboard")
+
+    with nav2:
+
+        if st.button(
+            "📁 MY PROJECT",
+            use_container_width=True,
+        ):
+
+            go("my_projects")
+
+    with nav3:
+
+        if st.button(
+            "⚙️ SETTINGS",
+            use_container_width=True,
+        ):
+                
