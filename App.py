@@ -2850,11 +2850,11 @@ def show_workspace():
             go("my_projects")
 
     with nav3:
-    if st.button(
-        "⚙️ SETTINGS",
-        use_container_width=True,
-    ):
-        go("project_settings")
+       if st.button(
+            "⚙️ SETTINGS",
+            use_container_width=True,
+        ):
+            go("project_settings")
 
 # -------------------- MAIN APPLICATION ROUTER --------------------
 
