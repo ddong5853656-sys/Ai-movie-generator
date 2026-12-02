@@ -1744,13 +1744,14 @@ Return the complete story with a title and clear story sections.
             use_container_width=True,
         )
 
-        if st.button(
+                if st.button(
             "👥 CREATE CHARACTER BIBLE FROM STORY",
             use_container_width=True,
+            type="primary",
         ):
-
+            st.session_state["auto_generate_character_bible"] = True
             go("workspace", "Character Bible")
-
+            
     if st.button(
         "⬅️ BACK TO DASHBOARD",
         use_container_width=True,
@@ -1920,11 +1921,19 @@ def show_character_bible():
         key="character_extra_instructions",
     )
 
-    if st.button(
+        auto_generate = st.session_state.get(
+        "auto_generate_character_bible", False
+    )
+
+    generate_clicked = st.button(
         "👥 GENERATE CHARACTER BIBLE",
         use_container_width=True,
         type="primary",
-    ):
+    )
+
+    if generate_clicked or auto_generate:
+
+        st.session_state["auto_generate_character_bible"] = False
 
         prompt = f"""
 
@@ -1991,6 +2000,12 @@ Return a complete, clearly organized Character Bible.
             save_project(show_message=True)
 
             st.success("Character Bible generated and saved.")
+
+        else:
+
+            st.error(
+                "Character Bible generation failed. Please try again."
+            )
 
     if st.session_state.characters:
 
