@@ -10,25 +10,52 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 # AI MOVIE STUDIO — THUMBNAIL STUDIO
 # ==========================================
 
+
 st.markdown("""
 <style>
 .stApp {
     background-color: #080E1D;
 }
+
+/* GOLD HEADINGS */
 h1, h2, h3 {
     color: #F3C66A !important;
 }
-.stTextInput input, .stTextArea textarea {
+
+/* INPUT FIELDS */
+.stTextInput input,
+.stTextArea textarea {
     background-color: #10264A !important;
     color: white !important;
+    border: 1px solid #30466B !important;
+    border-radius: 8px !important;
 }
+
+/* NORMAL SIZE GOLD BUTTONS */
 div.stButton > button {
-    background: linear-gradient(90deg, #C89535, #F3C66A);
-    color: #080E1D;
-    font-weight: bold;
-    border: none;
-    border-radius: 9px;
-    min-height: 48px;
+    background: linear-gradient(135deg, #F3C66A, #C89535) !important;
+    color: #080E1D !important;
+    font-weight: 600 !important;
+    border: none !important;
+    border-radius: 7px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0px 18px !important;
+    width: auto !important;
+    font-size: 14px !important;
+    box-shadow: none !important;
+}
+
+/* BUTTON HOVER */
+div.stButton > button:hover {
+    background: #FFD77A !important;
+    color: #080E1D !important;
+    border: none !important;
+}
+
+/* DIVIDER */
+hr {
+    border-color: #263957 !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -37,6 +64,7 @@ st.title("🎬 THUMBNAIL STUDIO")
 st.caption("Create cinematic Hollywood-style YouTube thumbnails with AI.")
 
 st.divider()
+
 
 # ==========================================
 # CLOUDFLARE IMAGE GENERATION
