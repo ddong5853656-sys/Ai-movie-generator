@@ -161,7 +161,7 @@ try:
     client = genai.Client(
         api_key=st.secrets["GEMINI_API_KEY"]
     )
-except Exception:
+except Exception as error:
     client = None
 
 
@@ -172,24 +172,46 @@ def generate(prompt):
 
     if client is None:
         st.error(
-            "Gemini API Secret missing. "
-            "Add GEMINI_API_KEY in Streamlit Secrets."
+            "Gemini API client could not be initialized. "
+            "Please check GEMINI_API_KEY in Streamlit Secrets."
         )
+        return None
+
+    if not prompt or not str(prompt).strip():
+        st.error("Generation prompt is empty.")
         return None
 
     for attempt in range(3):
 
         try:
+
             response = client.models.generate_content(
                 model=MODEL_NAME,
                 contents=prompt,
             )
 
-            if response.text:
-                return response.text
+            result = response.text
 
-            st.error("AI returned an empty response.")
-            return None
+            if result and result.strip():
+                return result.strip()
+
+            if attempt < 2:
+
+                st.warning(
+                    "Google AI returned an empty response. "
+                    "Retrying..."
+                )
+
+                time.sleep(2 ** (attempt + 1))
+
+            else:
+
+                st.error(
+                    "Google AI returned an empty response "
+                    "after 3 attempts."
+                )
+
+                return None
 
         except Exception as error:
 
@@ -204,6 +226,10 @@ def generate(prompt):
                     "INTERNAL",
                     "504",
                     "DEADLINE_EXCEEDED",
+                    "429",
+                    "RESOURCE_EXHAUSTED",
+                    "RATE LIMIT",
+                    "TIMEOUT",
                 )
             )
 
@@ -212,22 +238,22 @@ def generate(prompt):
                 wait = 2 ** (attempt + 1)
 
                 st.warning(
-                    f"Google server busy. "
+                    f"Google AI temporarily unavailable. "
                     f"Retrying in {wait} seconds..."
                 )
 
                 time.sleep(wait)
 
             else:
-                st.error(f"Gemini API Error: {error}")
+
+                st.error(
+                    f"Gemini API Error: {error}"
+                )
+
                 return None
 
-    st.error(
-        "Google AI server is still unavailable. "
-        "Please try again later."
-    )
-
     return None
+                
 
 
 # -------------------- SESSION STATE --------------------
