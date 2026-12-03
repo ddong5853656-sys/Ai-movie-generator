@@ -727,8 +727,6 @@ title = st.text_input(
     key="movie_title_input",
     placeholder="Example: THE LAST DRAGON"
 )
-# ================= 20 MOVIE IDEAS =================
-
 # ================= MOVIE IDEAS GENERATOR =================
 
 title = st.text_area(
@@ -1049,49 +1047,107 @@ if st.session_state.get("selected_movie_idea"):
     
 # ================= MOVIE SETTINGS =================
 
+
 st.divider()
 
-st.markdown("## 🎥 MOVIE SETTINGS")
+st.markdown("## 🎥 CONTENT SETTINGS")
 
 col1, col2 = st.columns(2)
 
 with col1:
 
-    genre = st.selectbox(
-        "Movie Genre",
+    genre_option = st.selectbox(
+        "Content Category / Genre",
         [
+            "Based on Master Prompt / Selected Idea",
             "Sci-Fi Action",
-            "Fantasy Action",
+            "Fantasy",
             "Adventure",
             "Survival",
             "Horror",
             "Mystery Thriller",
             "Epic War",
             "Romance",
+            "Comedy",
+            "Gaming",
+            "Educational",
+            "Documentary",
+            "Business",
+            "Technology",
+            "Animals & Wildlife",
+            "Entertainment",
             "Custom"
-        ]
+        ],
+        key="content_genre_option"
     )
 
-    duration = st.selectbox(
-        "Movie Duration",
+    if genre_option == "Custom":
+
+        genre = st.text_input(
+            "Enter Custom Category / Genre",
+            placeholder="Enter your category..."
+            ,
+            key="custom_content_genre"
+        )
+
+    else:
+
+        genre = genre_option
+
+    video_type = st.selectbox(
+        "Video Type",
         [
-            "5 minutes",
-            "10 minutes",
-            "15 minutes",
-            "20 minutes",
-            "30 minutes",
-            "45 minutes",
-            "60 minutes"
+            "Long Video",
+            "Short Video"
         ],
-        index=4
+        key="video_type"
     )
+
+    if video_type == "Short Video":
+
+        duration = st.selectbox(
+            "Short Video Duration",
+            [
+                "15 seconds",
+                "30 seconds",
+                "45 seconds",
+                "60 seconds",
+                "90 seconds",
+                "3 minutes"
+            ],
+            index=1,
+            key="short_video_duration"
+        )
+
+    else:
+
+        duration = st.selectbox(
+            "Long Video Duration",
+            [
+                "5 minutes",
+                "10 minutes",
+                "15 minutes",
+                "20 minutes",
+                "30 minutes",
+                "45 minutes",
+                "60 minutes",
+                "90 minutes",
+                "120 minutes"
+            ],
+            index=4,
+            key="long_video_duration"
+        )
+
 
 with col2:
 
     environment = st.selectbox(
-        "Movie Environment",
+        "Content Environment",
         [
             "Multiple Locations",
+            "Single Location",
+            "Indoor",
+            "Outdoor",
             "Futuristic City",
             "Dense Jungle",
             "Desert",
@@ -1099,29 +1155,50 @@ with col2:
             "Ocean",
             "Ancient Kingdom",
             "Magical World",
-            "Gaming",
-            "entertainment",
-            "funny"
-        ]
+            "Gaming Environment",
+            "Studio Environment",
+            "Real World Environment",
+            "Custom Environment"
+        ],
+        key="content_environment"
     )
 
     scene_length = st.selectbox(
         "Video Scene Duration",
-        ["10 seconds", "15 seconds", "20 seconds"]
+        [
+            "5 seconds",
+            "10 seconds",
+            "15 seconds",
+            "20 seconds",
+            "30 seconds"
+        ],
+        index=1,
+        key="scene_duration"
     )
 
     visual_style = st.selectbox(
         "Visual Quality",
         [
             "Realistic Hollywood Cinematic",
+            "Photorealistic",
             "Epic Fantasy Realism",
             "Photorealistic Action",
-            "Dark Cinematic Thriller"
-        ]
+            "Dark Cinematic Thriller",
+            "3D Animation",
+            "2D Animation",
+            "Anime Style",
+            "Documentary Realism",
+            "Professional Commercial",
+            "Gaming Graphics",
+            "Custom Visual Style"
+        ],
+        key="content_visual_style"
     )
+
+
 # ================= ASPECT RATIO =================
 
-st.markdown("### 📐 SCENE ASPECT RATIO")
+st.markdown("### 📐 VIDEO ASPECT RATIO")
 
 aspect_ratio = st.radio(
     "Select your video format:",
@@ -1136,14 +1213,17 @@ aspect_ratio = st.radio(
 )
 
 
-st.markdown("### 🎙️ MOVIE DIALOGUE LANGUAGE")
+# ================= DIALOGUE LANGUAGE =================
+
+st.markdown("### 🎙️ DIALOGUE LANGUAGE")
 
 dialogue_language = st.radio(
     "Select dialogue language:",
     options=["English", "Roman Urdu"],
     horizontal=True,
     key="dialogue_language"
-)
+        )
+    
 # ================= STORY IDEA =================
 
 story_idea = st.text_area(
