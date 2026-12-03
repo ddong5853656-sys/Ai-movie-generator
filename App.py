@@ -1193,7 +1193,6 @@ CAMERA AND MOVEMENT RULES:
 - Avoid unnatural floating, sliding, teleporting or duplicated movements.
 
 FINAL FRAME:
-
 Describe the exact final positions, body directions, expressions,
 environment and camera framing.
 
@@ -1201,7 +1200,8 @@ The final frame must be suitable for the next scene.
 
 Return only the complete professional cinematic video scene prompt.
 Do not add explanations outside the scene.
-""
+"""
+
 # ================= HEADER =================
 
 st.markdown("""
