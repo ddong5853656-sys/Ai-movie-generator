@@ -1009,11 +1009,10 @@ if ideas:
     )
 
     if st.button(
-        "✅ USE SELECTED IDEA",
-        key="use_selected_idea",
-        use_container_width=True,
-        type="primary"
-    ):
+    "✅ USE SELECTED IDEA",
+    key="master_prompt_use_selected_idea",
+    use_container_width=True
+):
 
         if selected_idea:
 
