@@ -585,7 +585,7 @@ if st.session_state.studio_view == "create":
             st.rerun()
 
     st.stop()
-    # ============================================================
+# ============================================================
 # VIEW 3 — MY PROJECTS
 # ============================================================
 
@@ -608,7 +608,7 @@ if st.session_state.studio_view == "projects":
     )
 
     st.stop()
-            # ============================================================
+# ============================================================
 # WORKSPACE ROUTER — SEPARATE TOOL PAGES
 # ============================================================
 
@@ -739,7 +739,7 @@ if st.session_state.studio_view == "workspace":
         st.warning("Use your existing Thumbnail Studio page.")
 
     st.stop()
-    # =====================================
+# =====================================
 # CLOUDFLARE DATABASE TEST
 # =====================================
 
@@ -1004,8 +1004,7 @@ def generate(prompt):
         "Please try again later."
     )
     return None
-    # ================= CHARACTER LOCK INSTRUCTIONS =================
-
+# ================= CHARACTER LOCK INSTRUCTIONS =================
 
 
 CHARACTER_LOCK_RULES = """
@@ -1251,7 +1250,7 @@ with st.sidebar:
 
     st.caption("AI MOVIE STUDIO")
     st.caption("Powered by Google Gemini")
-    # ================= MOVIE TITLE =================
+# ================= MOVIE TITLE =================
 
 st.markdown("## 🎞️ 01 — START YOUR MOVIE")
 
@@ -1420,7 +1419,7 @@ with col2:
             "Dark Cinematic Thriller"
         ]
     )
-    # ================= ASPECT RATIO =================
+# ================= ASPECT RATIO =================
 
 st.markdown("### 📐 SCENE ASPECT RATIO")
 
@@ -1516,6 +1515,128 @@ DIALOGUE:
 
 Write prompts in professional English.
 """
+
+# ================= STORY GENERATOR =================
+
+
+st.divider()
+
+st.markdown("## 📖 02 — STORY GENERATOR")
+
+if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
+
+    if not title.strip():
+        st.warning("Please enter your movie title first.")
+
+    elif not story_idea.strip():
+        st.warning("Please select a movie idea or write your own story idea.")
+
+    else:
+
+        with st.spinner("Creating your Hollywood movie story..."):
+
+            dialogue_instruction = (
+                "Write all character dialogues in English."
+                if st.session_state.get("dialogue_language", "English") == "English"
+                else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, story descriptions, headings and action descriptions in professional English."
+            )
+
+            prompt = context + """
+
+Create a complete original Hollywood movie story.
+
+Include:
+
+1. Powerful opening hook.
+2. Main characters and motivations.
+3. Central conflict.
+4. Suspense and action.
+5. Original plot twists.
+6. Emotional moments.
+7. Multiple interesting locations.
+8. Major climax.
+9. Satisfying ending.
+
+Create a detailed story structure suitable
+for the selected movie duration.
+
+Follow the selected movie title and story idea carefully.
+Do not replace the selected idea with a different story.
+
+Keep the story internally consistent.
+Do not introduce random characters or villains.
+
+IMPORTANT DIALOGUE LANGUAGE:
+""" + dialogue_instruction + """
+
+Do not generate individual scenes yet.
+"""
+
+            result = generate(prompt)
+
+            if result:
+
+                st.session_state.story = result
+                st.session_state.characters = ""
+                st.session_state.scenes = []
+                st.session_state.scene_number = 0
+                st.session_state.movie_context = context
+                st.session_state.movie_title = title
+
+                project_data = {
+                    "story": st.session_state.story,
+                    "characters": st.session_state.characters,
+                    "scenes": st.session_state.scenes,
+                    "scene_number": st.session_state.scene_number,
+                    "movie_context": st.session_state.movie_context,
+                    "movie_title": st.session_state.movie_title,
+                    "aspect_ratio": st.session_state.aspect_ratio,
+                    "dialogue_language": st.session_state.get(
+                        "dialogue_language", "English"
+                    )
+                }
+
+                save_result = storage_request(
+                    method="POST",
+                    data={
+                        "project_data": project_data,
+                        "email": st.user.email
+                    }
+                )
+
+                if not save_result.get("success"):
+                    st.error(
+                        "Cloudflare save failed: "
+                        + str(save_result.get("error", save_result))
+                    )
+
+                st.rerun()
+
+            else:
+                st.error("Story generation failed. Please try again.")
+
+
+# DISPLAY GENERATED MOVIE STORY
+
+if st.session_state.story:
+
+    with st.container(border=True):
+
+        st.markdown("### 📖 COMPLETE MOVIE STORY")
+
+        st.code(
+            st.session_state.story,
+            language=None
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD COMPLETE MOVIE STORY",
+            st.session_state.story,
+            file_name="complete_movie_story.txt",
+            mime="text/plain",
+            key="download_complete_movie_story"
+            )
+            
 # ================= CHARACTER BIBLE =================
 
 st.divider()
