@@ -1220,6 +1220,8 @@ Create Hollywood Stories • Design Characters • Generate Cinematic Scenes
 </p>
 </div>
 """, unsafe_allow_html=True)
+
+
 # ================= SIDEBAR =================
 
 with st.sidebar:
