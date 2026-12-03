@@ -1005,7 +1005,7 @@ if ideas:
         options=ideas,
         index=None,
         placeholder="Select one of your 20 movie ideas...",
-        key="selected_idea_dropdown"
+        key="master_prompt_selected_idea_dropdown"
     )
 
     if st.button(
