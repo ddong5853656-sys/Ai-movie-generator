@@ -729,47 +729,97 @@ title = st.text_input(
 )
 # ================= 20 MOVIE IDEAS =================
 
-st.markdown("### 💡 GENERATE 20 STORY IDEAS")
+# ================= MOVIE IDEAS GENERATOR =================
 
-st.write(
-    "Pehle apni movie ka title likhein. "
-    "AI isi title ke mutabiq 20 different story ideas Roman Urdu mein banayega."
+title = st.text_area(
+    "Title / Master Prompt",
+    placeholder="Enter a movie title or any Master Prompt / category here...",
+    key="movie_ideas_master_prompt",
+    height=100
 )
 
-if st.button("✨ GENERATE 20 MOVIE IDEAS", key="ideas_btn"):
+if "movie_ideas" not in st.session_state:
+    st.session_state.movie_ideas = []
+
+if "selected_movie_idea" not in st.session_state:
+    st.session_state.selected_movie_idea = ""
+
+
+def parse_movie_ideas(result):
+
+    parsed_ideas = []
+
+    for line in result.splitlines():
+
+        line = line.strip()
+
+        if not line:
+            continue
+
+        match = re.match(
+            r"^\s*\d+\s*[.\)\-:]\s*(.+)$",
+            line
+        )
+
+        if match:
+            idea = match.group(1).strip()
+
+            if idea:
+                parsed_ideas.append(idea)
+
+    return parsed_ideas[:20]
+
+
+st.markdown("### 💡 GENERATE 20 IDEAS")
+
+st.write(
+    "Enter a title or any Master Prompt. "
+    "AI will generate 20 unique ideas related to your exact topic or category."
+)
+
+
+# ================= GENERATE FIRST 20 IDEAS =================
+
+if st.button(
+    "✨ GENERATE 20 IDEAS",
+    key="ideas_btn",
+    use_container_width=True
+):
 
     if not title.strip():
-        st.warning("Please enter your movie title first.")
+
+        st.warning("Please enter a Title or Master Prompt first.")
 
     else:
 
-        with st.spinner("Creating 20 unique movie ideas in Roman Urdu..."):
+        with st.spinner("Creating 20 unique ideas..."):
 
             ideas_prompt = f"""
-MOVIE TITLE: {title}
+USER TITLE / MASTER PROMPT:
 
-Create EXACTLY 20 different and original movie story ideas
-based on this exact movie title.
+{title}
 
-IMPORTANT LANGUAGE RULE:
-- Write everything in Roman Urdu.
-- Use Urdu language written with English/Roman letters.
-- Do NOT use Urdu script.
-- Do NOT write the ideas in English.
+TASK:
+Create EXACTLY 20 different, original and creative ideas
+strictly related to the user's input.
 
-IDEA REQUIREMENTS:
-- Every idea must have a different storyline.
-- All 20 ideas must relate strongly to the given title.
-- Give each idea a short, interesting title or concept.
+IMPORTANT:
+- Understand the exact topic, category and purpose of the input.
+- The input can belong to ANY category or subject.
+- It can be movies, stories, horror, action, gaming,
+  education, technology, animals, business, science,
+  documentaries, entertainment or any other category.
+- Do NOT assume that every prompt is about a story or movie.
+- Do NOT convert unrelated categories into stories.
+- Generate ideas that directly match the user's input.
+- Every idea must be different and original.
 - Explain each idea in 2 to 3 Roman Urdu sentences.
-- Make ideas cinematic, exciting and suitable for a Hollywood movie.
-- Use variety in suspense, emotion, action, adventure and twists.
-- Do not repeat the same plot with slightly changed wording.
-- Do not write the complete movie story.
+- Use Roman Urdu only, never Urdu script.
+- Do not write complete stories.
 - Do not generate scenes or character descriptions.
 
 STRICT OUTPUT FORMAT:
-Write exactly 20 numbered ideas.
+Write EXACTLY 20 numbered ideas.
 Each idea must be on a separate line.
 
 Return ONLY the 20 ideas.
@@ -779,41 +829,164 @@ Return ONLY the 20 ideas.
 
             if result:
 
-                parsed_ideas = []
-
-                for line in result.splitlines():
-
-                    line = line.strip()
-
-                    if not line:
-                        continue
-
-                    match = re.match(
-                        r"^\s*\d+\s*[.\)\-:]\s*(.+)$",
-                        line
-                    )
-
-                    if match:
-                        idea = match.group(1).strip()
-
-                        if idea:
-                            parsed_ideas.append(idea)
-
-                if len(parsed_ideas) >= 20:
-                    parsed_ideas = parsed_ideas[:20]
-
-                elif len(parsed_ideas) == 0:
-                    parsed_ideas = [
-                        line.strip()
-                        for line in result.splitlines()
-                        if line.strip()
-                    ]
+                parsed_ideas = parse_movie_ideas(result)
 
                 st.session_state.movie_ideas = parsed_ideas
                 st.session_state.selected_movie_idea = ""
 
-                st.success(
-                    f"{len(parsed_ideas)} movie ideas generated!"
+                if len(parsed_ideas) >= 20:
+
+                    st.success("20 ideas successfully generated!")
+
+                else:
+
+                    st.warning(
+                        f"AI generated {len(parsed_ideas)} ideas. "
+                        "Please try generating again for 20 ideas."
+                    )
+
+            else:
+
+                st.error("Ideas generation failed. Please try again.")
+
+
+# ================= DISPLAY GENERATED IDEAS =================
+
+ideas = st.session_state.movie_ideas
+
+if ideas:
+
+    st.divider()
+
+    st.markdown("### 📋 YOUR GENERATED IDEAS")
+
+    st.success(f"{len(ideas)} ideas available!")
+
+    for index, idea in enumerate(ideas):
+
+        with st.container(border=True):
+
+            st.markdown(f"**IDEA {index + 1}**")
+            st.write(idea)
+
+    st.divider()
+
+    # ================= SELECT AN IDEA =================
+
+    selected_idea = st.selectbox(
+        "Choose your favourite idea:",
+        options=ideas,
+        index=None,
+        placeholder="Select an idea...",
+        key="selected_idea_dropdown"
+    )
+
+    if st.button(
+        "✅ USE SELECTED IDEA",
+        key="use_selected_idea",
+        use_container_width=True
+    ):
+
+        if selected_idea:
+
+            st.session_state.selected_movie_idea = selected_idea
+            st.session_state.story_idea_input = selected_idea
+            st.session_state.movie_context = selected_idea
+
+            st.success("Your selected idea has been saved!")
+
+            st.rerun()
+
+        else:
+
+            st.warning("Please select an idea first.")
+
+
+    # ================= GENERATE 20 MORE IDEAS =================
+
+    if len(ideas) >= 20:
+
+        if st.button(
+            "🔄 GENERATE 20 MORE IDEAS",
+            key="more_ideas_btn",
+            use_container_width=True
+        ):
+
+            with st.spinner("Creating 20 more unique ideas..."):
+
+                previous_ideas = "\n".join(
+                    f"- {idea}" for idea in ideas
+                )
+
+                more_ideas_prompt = f"""
+ORIGINAL USER TITLE / MASTER PROMPT:
+
+{title}
+
+PREVIOUSLY GENERATED IDEAS:
+
+{previous_ideas}
+
+TASK:
+Generate EXACTLY 20 NEW and original ideas related to
+the SAME original user input and category.
+
+STRICT RULES:
+- Follow the original Master Prompt and its exact category.
+- Do NOT change the subject or category.
+- Do NOT assume the topic is a story or movie.
+- Generate ideas relevant to ANY category specified by the user.
+- All 20 ideas must be completely new.
+- Do NOT repeat or rephrase any previous idea.
+- Explain each idea in 2 to 3 Roman Urdu sentences.
+- Use Roman Urdu only, never Urdu script.
+
+OUTPUT:
+Write EXACTLY 20 numbered ideas.
+Each idea must be on a separate line.
+
+Return ONLY the 20 ideas.
+"""
+
+                more_result = generate(more_ideas_prompt)
+
+                if more_result:
+
+                    new_ideas = parse_movie_ideas(more_result)
+
+                    existing_normalized = {
+                        idea.strip().lower()
+                        for idea in st.session_state.movie_ideas
+                    }
+
+                    unique_new_ideas = [
+                        idea for idea in new_ideas
+                        if idea.strip().lower() not in existing_normalized
+                    ]
+
+                    if unique_new_ideas:
+
+                        st.session_state.movie_ideas.extend(
+                            unique_new_ideas
+                        )
+
+                        st.success(
+                            f"{len(unique_new_ideas)} new ideas added!"
+                        )
+
+                        st.rerun()
+
+                    else:
+
+                        st.warning(
+                            "No new unique ideas were received. "
+                            "Please try again."
+                        )
+
+                else:
+
+                    st.error(
+                        "More ideas generation failed. Please try again."
 )
 # ================= DISPLAY AND SELECT IDEAS =================
 
