@@ -988,62 +988,7 @@ Return ONLY the 20 ideas.
 )
 # ================= DISPLAY AND SELECT IDEAS =================
 
-st.divider()
 
-st.markdown("### 📋 YOUR GENERATED MOVIE IDEAS")
-
-ideas = st.session_state.get("movie_ideas", [])
-
-if ideas:
-
-    st.success(f"{len(ideas)} ideas available!")
-
-    selected_idea = st.selectbox(
-        "Choose your favourite movie idea:",
-        options=ideas,
-        index=None,
-        placeholder="Select one of your 20 movie ideas...",
-        key="master_prompt_selected_idea_dropdown"
-    )
-
-    if st.button(
-    "✅ USE SELECTED IDEA",
-    key="master_prompt_use_selected_idea",
-    use_container_width=True
-):
-
-        if selected_idea:
-
-            st.session_state.selected_movie_idea = selected_idea
-            st.session_state.story_idea_input = selected_idea
-            st.session_state.movie_context = selected_idea
-
-            st.success("Your selected idea has been saved!")
-
-            st.rerun()
-
-        else:
-            st.warning("Please select an idea first.")
-
-    st.divider()
-
-    for index, idea in enumerate(ideas):
-
-        with st.container(border=True):
-
-            st.markdown(f"**IDEA {index + 1}**")
-            st.write(idea)
-
-else:
-
-    st.info("Generate 20 movie ideas to see them here.")
-
-
-if st.session_state.get("selected_movie_idea"):
-
-    st.markdown("### 🎬 SELECTED MOVIE IDEA")
-
-    st.write(st.session_state.selected_movie_idea)
     
 # ================= MOVIE SETTINGS =================
 
