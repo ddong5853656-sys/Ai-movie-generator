@@ -279,7 +279,7 @@ try:
 except Exception:
     client = None
 
-MODEL_NAME = "gemini-3.1-flash-lite"
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 # ================= DESIGN =================
 
