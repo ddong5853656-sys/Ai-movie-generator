@@ -687,13 +687,12 @@ Create Hollywood Stories • Design Characters • Generate Cinematic Scenes
 </div>
 """, unsafe_allow_html=True)
 
-
 # ================= SIDEBAR =================
 
 with st.sidebar:
 
     st.markdown("## ⚙️ AI SETTINGS")
-    st.info("AI Model: Gemini 3.1 Flash-Lite")
+    st.info("AI Model: Gemini 3.5 Flash-Lite")
 
     st.divider()
 
@@ -718,6 +717,7 @@ with st.sidebar:
 
     st.caption("AI MOVIE STUDIO")
     st.caption("Powered by Google Gemini")
+
 # ================= MOVIE TITLE =================
 
 st.markdown("## 🎞️ 01 — START YOUR MOVIE")
