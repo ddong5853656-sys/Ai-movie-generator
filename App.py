@@ -1716,13 +1716,14 @@ Return the complete story with a title and clear story sections.
 """
 
             with st.spinner("Writing your complete cinematic story..."):
+
                 result = generate(story_prompt)
 
-            if result:
+            if result and result.strip():
 
                 st.session_state.movie_title = title.strip()
                 st.session_state.movie_title_input = title.strip()
-                st.session_state.story = result
+                st.session_state.story = result.strip()
                 st.session_state.story_idea_input = idea
                 st.session_state.movie_context = idea
                 st.session_state.characters = ""
@@ -1733,20 +1734,30 @@ Return the complete story with a title and clear story sections.
 
                 st.success("Complete story generated and saved.")
 
-    if st.session_state.story:
+            else:
+                st.error(
+                    "Story was not generated. Please check the Gemini "
+                    "error above and try again."
+                )
+
+    # ALWAYS DISPLAY THE SAVED STORY
+
+    saved_story = st.session_state.get("story", "")
+
+    if saved_story:
 
         st.divider()
 
         st.markdown("### Generated Story")
 
         st.code(
-            st.session_state.story,
+            saved_story,
             language="text",
         )
 
         st.download_button(
             "⬇️ DOWNLOAD STORY",
-            data=st.session_state.story,
+            data=saved_story,
             file_name="AI_Movie_Story.txt",
             mime="text/plain",
             use_container_width=True,
@@ -1765,6 +1776,9 @@ Return the complete story with a title and clear story sections.
         use_container_width=True,
     ):
         go("dashboard")
+                
+ 
+            
             
 # -------------------- SCRIPT GENERATOR --------------------
 
