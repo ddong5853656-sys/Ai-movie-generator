@@ -1461,6 +1461,7 @@ def generate_twenty_ideas(mode, title="", master_prompt=""):
 
 # -------------------- IDEA STUDIO PAGE --------------------
 
+
 def show_idea_studio():
 
     header()
@@ -1554,14 +1555,15 @@ def show_idea_studio():
 
                     st.session_state.selected_movie_idea = idea
                     st.session_state.story_idea_input = idea
-
-                    # Transfer selected idea into the project context.
                     st.session_state.movie_context = idea
+
+                    # Update Story Generator widget directly.
+                    st.session_state["story_generator_idea"] = idea
 
                     save_project(show_message=False)
 
                     st.success(
-                        "Idea selected and transferred to your project."
+                        "Idea selected and transferred to Story Generator."
                     )
 
                     go("workspace", "Story Generator")
@@ -1595,6 +1597,12 @@ def show_idea_studio():
             use_container_width=True,
         ):
 
+            selected_idea = st.session_state.selected_movie_idea
+
+            st.session_state.story_idea_input = selected_idea
+            st.session_state.movie_context = selected_idea
+            st.session_state["story_generator_idea"] = selected_idea
+
             go("workspace", "Story Generator")
 
     if st.button(
@@ -1603,7 +1611,7 @@ def show_idea_studio():
     ):
 
         go("dashboard")
-
+                
 
 # -------------------- STORY GENERATOR --------------------
 
