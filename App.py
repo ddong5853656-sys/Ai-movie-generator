@@ -1576,6 +1576,7 @@ Do not generate individual scenes yet.
 Return the complete content only.
 """
 
+            
             result = generate(prompt)
 
             if result:
@@ -1587,6 +1588,14 @@ Return the complete content only.
                 st.session_state.movie_context = context
                 st.session_state.movie_title = title
 
+                # RESET SEO DATA FOR NEW STORY
+                st.session_state.seo_started = False
+                st.session_state.seo_step = 0
+                st.session_state.seo_title = ""
+                st.session_state.seo_description = ""
+                st.session_state.seo_hashtags = ""
+                st.session_state.seo_tags = ""
+
                 project_data = {
                     "story": st.session_state.story,
                     "characters": st.session_state.characters,
@@ -1597,7 +1606,13 @@ Return the complete content only.
                     "aspect_ratio": st.session_state.aspect_ratio,
                     "dialogue_language": st.session_state.get(
                         "dialogue_language", "English"
-                    )
+                    ),
+                    "seo_started": st.session_state.seo_started,
+                    "seo_step": st.session_state.seo_step,
+                    "seo_title": st.session_state.seo_title,
+                    "seo_description": st.session_state.seo_description,
+                    "seo_hashtags": st.session_state.seo_hashtags,
+                    "seo_tags": st.session_state.seo_tags
                 }
 
                 save_result = storage_request(
@@ -1640,6 +1655,7 @@ if st.session_state.story:
             mime="text/plain",
             key="download_complete_movie_story"
         )
+        
         
 
             
