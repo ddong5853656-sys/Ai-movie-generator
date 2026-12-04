@@ -1819,105 +1819,315 @@ if st.session_state.characters:
             
 # ================= SCENE GENERATOR =================
 
-
 st.divider()
 
 st.markdown("## 🎥 04 — CINEMATIC SCENE STUDIO")
 
-scene_count = (
-    int(duration.split()[0]) * 60
-    // int(scene_length.split()[0])
+
+# ================= CALCULATE TOTAL SCENES =================
+
+def get_duration_seconds(value, default_unit="minutes"):
+
+    value = str(value).strip().lower()
+
+    number_text = ""
+
+    for character in value:
+        if character.isdigit() or character == ".":
+            number_text += character
+        elif number_text:
+            break
+
+    if not number_text:
+        return 0
+
+    amount = float(number_text)
+
+    if "min" in value:
+        return int(amount * 60)
+
+    if "sec" in value:
+        return int(amount)
+
+    if default_unit == "minutes":
+        return int(amount * 60)
+
+    return int(amount)
+
+
+total_duration_seconds = get_duration_seconds(
+    duration,
+    default_unit="minutes"
 )
+
+scene_duration_seconds = get_duration_seconds(
+    scene_length,
+    default_unit="seconds"
+)
+
+if scene_duration_seconds <= 0:
+    scene_duration_seconds = 10
+
+if total_duration_seconds <= 0:
+    total_duration_seconds = scene_duration_seconds
+
+scene_count = max(
+    1,
+    (total_duration_seconds + scene_duration_seconds - 1)
+    // scene_duration_seconds
+)
+
+
+# ================= SCENE PROGRESS =================
+
+current_scene_number = st.session_state.scene_number
 
 col1, col2 = st.columns(2)
 
 with col1:
-    st.metric("TOTAL MOVIE SCENES", scene_count)
+    st.metric("TOTAL PLANNED SCENES", scene_count)
 
 with col2:
     st.metric(
-        "GENERATED SCENES",
-        len(st.session_state.scenes)
+        "COMPLETED SCENES",
+        min(current_scene_number, scene_count)
     )
 
 
+# ================= CATEGORY-AWARE SCENE RULES =================
+
+category_instruction = """
+
+==================================================
+CATEGORY-AWARE SCENE GENERATION SYSTEM
+==================================================
+
+FIRST, ANALYZE THE ORIGINAL MASTER PROMPT,
+SELECTED IDEA AND COMPLETE GENERATED CONTENT.
+
+Identify the exact category and create scenes
+that naturally belong to that category.
+
+NEVER assume that every project is a fictional movie.
+
+CATEGORY RULES:
+
+1. FICTIONAL STORIES:
+For Horror, Action, Fantasy, Adventure, Romance,
+Thriller, Mystery, Comedy, Drama and Sci-Fi:
+
+Create professional cinematic scenes with:
+- Visual storytelling.
+- Natural character movement.
+- Appropriate dialogue.
+- Realistic environments.
+- Strong visual continuity.
+- Appropriate camera directions.
+
+2. DOCUMENTARY AND HISTORY:
+
+Create documentary-style visual sequences.
+
+Show relevant real-world environments, historical
+settings, events, people and objects.
+
+Use factual visual representation.
+Do not invent historical events or present fictional
+details as real history.
+
+3. EDUCATION AND SCIENCE:
+
+Create educational visual sequences that clearly
+explain the topic.
+
+Use relevant demonstrations, examples, diagrams,
+experiments or real-world environments where useful.
+
+4. GAMING:
+
+Create gameplay-based visual sequences matching
+the selected game or gaming concept.
+
+Do not convert gaming commentary into an unrelated
+fictional movie.
+
+5. TECHNOLOGY AND AI:
+
+Create technology-focused visual sequences.
+
+Show relevant devices, software interfaces,
+workflows, demonstrations and real-world applications
+where appropriate.
+
+6. BUSINESS AND MOTIVATION:
+
+Create professional visual sequences matching
+the actual subject.
+
+Use relevant workplaces, business environments,
+examples and practical situations.
+
+7. ANIMALS AND WILDLIFE:
+
+Create natural wildlife visual sequences.
+
+Maintain the correct animal species, appearance,
+movement and environment.
+
+8. ALL OTHER CATEGORIES:
+
+Identify the actual subject and create scenes
+in the format and visual style suitable for it.
+
+Do not force unrelated characters, dialogue,
+action or movie elements into the content.
+
+==================================================
+VISUAL AND CONTINUITY RULES
+==================================================
+
+For projects with recurring characters:
+
+- Follow the Character Bible exactly.
+- Maintain the same face, age, body and appearance.
+- Maintain clothing, accessories and equipment.
+- Preserve injuries, scars and physical details.
+- Never duplicate characters.
+- Never change a character's identity randomly.
+
+For non-fiction projects:
+
+- Preserve factual accuracy.
+- Do not invent people or events.
+- Keep visual representations relevant to the topic.
+
+For ALL categories:
+
+- Maintain location and object continuity.
+- Use natural movement and realistic physics.
+- Avoid unexplained teleportation or sudden resets.
+- Avoid unnecessary repetitive locations.
+- Use professional visual composition.
+- Match the selected aspect ratio.
+- Create a complete, usable video-generation prompt.
+
+==================================================
+SCENE DURATION
+==================================================
+
+Each generated scene must match the selected
+scene duration.
+
+Generate only ONE complete scene per request.
+
+Do not generate multiple scenes in one response.
+
+Do not skip the requested scene number.
+
+==================================================
+"""
+
+
+# ================= SCENE GENERATOR =================
+
 if st.session_state.story:
 
-    # GENERATE FIRST SCENE
+    # ================= GENERATE FIRST SCENE =================
+
     if not st.session_state.scenes:
 
-        if st.button("🎬 GENERATE SCENE 1", key="first_scene"):
+        if st.session_state.scene_number < scene_count:
 
-            with st.spinner("Creating cinematic Scene 1..."):
+            if st.button(
+                "🎬 GENERATE SCENE 1",
+                key="first_scene"
+            ):
 
-                prompt = build_scene_prompt(
-                    scene_number=1,
-                    story=st.session_state.story,
-                    characters=st.session_state.characters,
-                    movie_context=st.session_state.movie_context,
-                    scene_length=scene_length,
-                    aspect_ratio=aspect_ratio
-                )
+                with st.spinner("Creating your complete Scene 1..."):
 
-                dialogue_instruction = (
-                    "ALL character dialogues must be in English."
-                    if st.session_state.get("dialogue_language", "English") == "English"
-                    else "ALL character dialogues must be in Roman Urdu using English letters only. Never use Urdu script. Keep scene descriptions, camera directions, action and visual details in professional English."
-                )
-
-                prompt += "\n\nIMPORTANT DIALOGUE LANGUAGE:\n" + dialogue_instruction
-
-                result = generate(prompt)
-
-                if result:
-                    st.session_state.scenes = [result]
-                    st.session_state.scene_number = 1
-
-
-                    # SAVE FIRST SCENE TO CLOUDFLARE
-                    project_data = {
-                        "story": st.session_state.story,
-                        "characters": st.session_state.characters,
-                        "scenes": st.session_state.scenes,
-                        "scene_number": st.session_state.scene_number,
-                        "movie_context": st.session_state.movie_context,
-                        "movie_title": st.session_state.movie_title,
-                        "aspect_ratio": st.session_state.aspect_ratio,
-                        "dialogue_language": st.session_state.get(
-                            "dialogue_language", "English"
-                        )
-                    }
-
-                    save_result = storage_request(
-                        method="POST",
-                        data={
-                            "project_data": project_data,
-                            "email": st.user.email
-                        }
+                    prompt = build_scene_prompt(
+                        scene_number=1,
+                        story=st.session_state.story,
+                        characters=st.session_state.characters,
+                        movie_context=st.session_state.movie_context,
+                        scene_length=scene_length,
+                        aspect_ratio=aspect_ratio
                     )
 
-                    if not save_result.get("success"):
-                        st.error(
-                            "Cloudflare save failed: "
-                            + str(save_result.get("error", save_result))
+                    prompt += category_instruction
+
+                    dialogue_instruction = (
+                        "ALL character dialogues must be in English."
+                        if st.session_state.get(
+                            "dialogue_language", "English"
+                        ) == "English"
+                        else
+                        "ALL character dialogues must be in Roman Urdu "
+                        "using English letters only. Never use Urdu script. "
+                        "Keep scene descriptions, camera directions, action "
+                        "and visual details in professional English."
+                    )
+
+                    prompt += (
+                        "\n\nIMPORTANT DIALOGUE LANGUAGE:\n"
+                        + dialogue_instruction
+                    )
+
+                    result = generate(prompt)
+
+                    if result:
+
+                        st.session_state.scenes = [result]
+                        st.session_state.scene_number = 1
+
+                        # SAVE FIRST SCENE TO CLOUDFLARE
+
+                        project_data = {
+                            "story": st.session_state.story,
+                            "characters": st.session_state.characters,
+                            "scenes": st.session_state.scenes,
+                            "scene_number": st.session_state.scene_number,
+                            "movie_context": st.session_state.movie_context,
+                            "movie_title": st.session_state.movie_title,
+                            "aspect_ratio": st.session_state.aspect_ratio,
+                            "dialogue_language": st.session_state.get(
+                                "dialogue_language", "English"
+                            )
+                        }
+
+                        save_result = storage_request(
+                            method="POST",
+                            data={
+                                "project_data": project_data,
+                                "email": st.user.email
+                            }
                         )
 
-                    st.rerun()
+                        if not save_result.get("success"):
+                            st.error(
+                                "Cloudflare save failed: "
+                                + str(save_result.get("error", save_result))
+                            )
+
+                        st.rerun()
 
 
-    # GENERATE NEXT SCENE
-    else:
+    # ================= GENERATE NEXT SCENE =================
+
+    elif st.session_state.scene_number < scene_count:
+
+        next_number = st.session_state.scene_number + 1
 
         if st.button(
-            f"🎬 GENERATE SCENE {st.session_state.scene_number + 1}",
+            f"🎬 GENERATE SCENE {next_number}",
             key="next_scene"
         ):
 
-            with st.spinner("Creating next cinematic scene..."):
+            with st.spinner(
+                f"Creating your complete Scene {next_number}..."
+            ):
 
                 previous_scene = st.session_state.scenes[-1]
-
-                next_number = st.session_state.scene_number + 1
 
                 prompt = build_scene_prompt(
                     scene_number=next_number,
@@ -1929,22 +2139,36 @@ if st.session_state.story:
                     previous_scene=previous_scene
                 )
 
+                prompt += category_instruction
+
                 dialogue_instruction = (
                     "ALL character dialogues must be in English."
-                    if st.session_state.get("dialogue_language", "English") == "English"
-                    else "ALL character dialogues must be in Roman Urdu using English letters only. Never use Urdu script. Keep scene descriptions, camera directions, action and visual details in professional English."
+                    if st.session_state.get(
+                        "dialogue_language", "English"
+                    ) == "English"
+                    else
+                    "ALL character dialogues must be in Roman Urdu "
+                    "using English letters only. Never use Urdu script. "
+                    "Keep scene descriptions, camera directions, action "
+                    "and visual details in professional English."
                 )
 
-                prompt += "\n\nIMPORTANT DIALOGUE LANGUAGE:\n" + dialogue_instruction
+                prompt += (
+                    "\n\nIMPORTANT DIALOGUE LANGUAGE:\n"
+                    + dialogue_instruction
+                )
 
                 result = generate(prompt)
 
                 if result:
 
+                    # REPLACE PREVIOUS SCENE WITH LATEST COMPLETE SCENE
+
                     st.session_state.scenes = [result]
                     st.session_state.scene_number = next_number
 
                     # SAVE LATEST SCENE TO CLOUDFLARE
+
                     project_data = {
                         "story": st.session_state.story,
                         "characters": st.session_state.characters,
@@ -1975,38 +2199,61 @@ if st.session_state.story:
                     st.rerun()
 
 
-# DISPLAY GENERATED SCENES
+    # ================= ALL SCENES COMPLETED =================
+
+    if st.session_state.scene_number >= scene_count:
+
+        st.success(
+            f"All {scene_count} planned scenes have been completed!"
+        )
+
+        st.caption(
+            "Scene generation is complete. No additional scenes are required."
+        )
+
+
+else:
+
+    st.info("Generate your complete story first.")
+
+
+# ================= DISPLAY LATEST COMPLETE SCENE =================
 
 if st.session_state.scenes:
 
     st.divider()
 
-    st.markdown("### 🎞️ GENERATED CINEMATIC SCENES")
+    st.markdown("### 🎞️ LATEST COMPLETE CINEMATIC SCENE")
 
-    for index, scene in enumerate(st.session_state.scenes):
+    with st.container(border=True):
 
-        with st.container(border=True):
+        st.markdown(
+            f"### 🎬 SCENE {st.session_state.scene_number}"
+        )
 
-            st.markdown(f"### 🎬 SCENE {st.session_state.scene_number}")
+        st.code(
+            st.session_state.scenes[-1],
+            language=None
+        )
 
-            st.code(
-                scene,
-                language=None
-            )
+        st.download_button(
+            "⬇️ DOWNLOAD COMPLETE SCENE",
+            st.session_state.scenes[-1],
+            file_name=f"scene_{st.session_state.scene_number}.txt",
+            mime="text/plain",
+            key=f"download_scene_{st.session_state.scene_number}"
+        )
 
-            st.download_button(
-                "⬇️ DOWNLOAD SCENE",
-                scene,
-                file_name=f"scene_{st.session_state.scene_number}.txt",
-                mime="text/plain",
-                key=f"download_scene_{index}"
-            )
 
+# ================= SCENE PROGRESS STATUS =================
 
 st.caption(
-    f"Generated {len(st.session_state.scenes)} "
+    f"Completed {min(st.session_state.scene_number, scene_count)} "
     f"out of {scene_count} planned scenes."
-)
+                    )
+                            
+
+            
 # ================= RESET PROJECT =================
 
 st.divider()
