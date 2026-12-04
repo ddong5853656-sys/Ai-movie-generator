@@ -1,4 +1,3 @@
-
 # ================= STANDARD LIBRARY IMPORTS =================
 
 import base64
@@ -447,12 +446,21 @@ defaults = {
     "dialogue_language": "English",
     "movie_ideas": [],
     "selected_movie_idea": "",
-    "story_idea_input": ""
+    "story_idea_input": "",
+
+    # YOUTUBE SEO PROGRESS
+    "seo_started": False,
+    "seo_title": "",
+    "seo_description": "",
+    "seo_hashtags": "",
+    "seo_tags": ""
 }
 
 for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
+
+
 
 # ================= AUTO SAVE SYSTEM =================
 
