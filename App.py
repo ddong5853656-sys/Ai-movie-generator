@@ -1547,6 +1547,7 @@ if st.session_state.story:
             
 # ================= CHARACTER BIBLE =================
 
+
 st.divider()
 
 st.markdown("## 👥 03 — CHARACTER DESIGN STUDIO")
@@ -1554,20 +1555,52 @@ st.markdown("## 👥 03 — CHARACTER DESIGN STUDIO")
 if st.button("🎨 GENERATE CHARACTER BIBLE", key="character_btn"):
 
     if not st.session_state.story:
-        st.warning("Generate the movie story first.")
+        st.warning("Generate the complete content first.")
 
     else:
 
-        with st.spinner("Designing movie characters..."):
+        with st.spinner("Analyzing category and designing character profiles..."):
 
             prompt = st.session_state.movie_context + f"""
 
-MOVIE STORY:
+==================================================
+CATEGORY-AWARE CHARACTER DESIGN SYSTEM
+==================================================
+
+PROJECT TITLE:
+{st.session_state.movie_title}
+
+ORIGINAL MASTER PROMPT AND SELECTED IDEA:
+{st.session_state.movie_context}
+
+COMPLETE GENERATED STORY / SCRIPT:
 {st.session_state.story}
 
-Create a detailed and highly specific CHARACTER DESIGN BIBLE.
+YOUR FIRST TASK:
 
-For every important character include:
+Analyze the original Master Prompt, selected idea
+and complete generated content.
+
+Identify the exact category and determine whether
+this project actually requires fictional characters,
+real people, presenters, experts, game characters,
+animals or creatures.
+
+Do not automatically assume this is a fictional movie.
+
+==================================================
+CATEGORY-SPECIFIC CHARACTER RULES
+==================================================
+
+1. FICTIONAL MOVIES AND STORIES:
+
+For Horror, Action, Adventure, Fantasy, Romance,
+Thriller, Mystery, Comedy, Drama, Science Fiction
+and other fictional stories:
+
+Create a detailed CHARACTER DESIGN BIBLE.
+
+For every important recurring character include:
 
 1. Exact age and apparent age.
 2. Face shape and facial features.
@@ -1582,24 +1615,142 @@ For every important character include:
 11. Abilities and limitations.
 12. Character purpose in the story.
 
-For each character, write a complete LOCKED VISUAL DESCRIPTION
-that can be copied directly into an independent AI video prompt.
+For each character, write a complete LOCKED VISUAL
+DESCRIPTION that can be copied directly into an
+independent AI video prompt.
 
-IMPORTANT CHARACTER BIBLE RULES:
+2. DOCUMENTARY AND HISTORY:
+
+Create profiles only for real people or historical
+figures who are relevant to the documentary.
+
+Include:
+- Name and historical identity.
+- Relevant background.
+- Verified appearance details when available.
+- Clothing and recognizable visual details.
+- Role in the documentary.
+- Historical period and context.
+
+Never invent physical details of real historical
+people and present them as verified facts.
+
+If visual details are unknown, clearly mark them
+as unknown or historically uncertain.
+
+3. EDUCATION AND SCIENCE:
+
+Identify whether the content needs a presenter,
+teacher, scientist, researcher or other relevant person.
+
+Create profiles only when they are genuinely useful
+for the educational content.
+
+Do not invent unnecessary fictional characters.
+
+4. TECHNOLOGY AND AI:
+
+Create profiles for presenters, experts or other
+relevant people only if they appear in the content.
+
+Do not create fictional movie characters for
+technology explanations.
+
+5. GAMING:
+
+If the project involves a game with characters,
+create detailed profiles for the relevant game
+characters appearing in the content.
+
+Preserve their recognizable identities and designs.
+
+If the content is gaming commentary or a tutorial
+without characters, do not invent any.
+
+6. ANIMALS AND WILDLIFE:
+
+If animals are the main subjects, create separate
+species or individual animal profiles as required.
+
+Include:
+- Species and identifying features.
+- Size and body structure.
+- Color and markings.
+- Distinctive physical details.
+- Natural behavior.
+- Role in the content.
+
+Do not give animals human characteristics unless
+the original concept specifically requires it.
+
+7. ALL OTHER CATEGORIES:
+
+Identify the actual people, creatures, presenters
+or recurring visual subjects required by the content.
+
+Create only relevant profiles.
+
+Do not force a fictional character system onto
+a category that does not need one.
+
+==================================================
+PERMANENT VISUAL CONTINUITY RULES
+==================================================
+
+For projects that require recurring visual characters:
 
 - Give each character a clearly distinct identity.
 - Avoid vague descriptions.
 - Do not leave important visual details undefined.
 - Do not give the same appearance to different characters.
-- Keep the design realistic and suitable for the selected visual style.
-- Describe only characters that exist in the movie story.
-- Include important creatures and recurring props in separate sections.
-- Clearly identify permanent appearance details that must never change.
+- Keep designs realistic and suitable for the
+  selected visual style.
+- Describe only characters that exist in the content.
+- Include important creatures in separate sections.
+- Include recurring props and equipment in a
+  separate section when relevant.
+- Clearly identify permanent appearance details
+  that must never change.
+- Never randomly change age, face, hairstyle,
+  clothing, body structure or accessories.
 
-The CHARACTER BIBLE will be the permanent visual source of truth
-for every scene generated later.
+For real people, preserve factual accuracy and do
+not invent unsupported visual details.
 
-Write in professional English.
+==================================================
+FINAL OUTPUT FORMAT
+==================================================
+
+Use professional English.
+
+Choose a suitable structure for the identified
+category.
+
+For fictional stories, use:
+
+1. MAIN CHARACTERS
+2. SUPPORTING CHARACTERS
+3. ANTAGONISTS
+4. CREATURES AND ANIMALS
+5. RECURRING PROPS AND EQUIPMENT
+6. LOCKED VISUAL CONTINUITY RULES
+
+For documentaries, education, technology and
+other non-fiction projects, use only the relevant
+sections and omit unnecessary fictional sections.
+
+If no character profiles are genuinely required,
+clearly state:
+
+"NO CHARACTER BIBLE REQUIRED FOR THIS CONTENT TYPE."
+
+Do not invent characters just to fill the output.
+
+The CHARACTER BIBLE must remain the permanent
+visual source of truth for all relevant characters
+and recurring visual subjects used in later scenes.
+
+Return the complete Character Bible only.
 """
 
             result = generate(prompt)
@@ -1613,6 +1764,7 @@ Write in professional English.
                 st.session_state.pop("thumbnail_bytes", None)
 
                 # SAVE CHARACTER BIBLE TO CLOUDFLARE
+
                 project_data = {
                     "story": st.session_state.story,
                     "characters": st.session_state.characters,
@@ -1662,7 +1814,9 @@ if st.session_state.characters:
             file_name="character_bible.txt",
             mime="text/plain",
             key="download_character_bible"
-)
+            )
+        
+            
 # ================= SCENE GENERATOR =================
 
 
