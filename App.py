@@ -123,6 +123,7 @@ def storage_request(method="GET", data=None):
 # =====================================
 # END CLOUDFLARE CONNECTION
 # =====================================
+
 st.set_page_config(
     page_title="AI Movie Studio",
     page_icon="🎬",
@@ -131,9 +132,12 @@ st.set_page_config(
 )
 
 
+# ================= CUSTOM DARK RED HEADER & GOLD BUTTON THEME =================
+
 st.markdown("""
 <style>
 
+/* GOLD BUTTON TEXT - DARK RED */
 .stButton > button {
     color: #650000 !important;
     font-weight: 800 !important;
@@ -165,6 +169,7 @@ st.markdown("""
 
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # =====================================
