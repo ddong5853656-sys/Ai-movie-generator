@@ -2343,16 +2343,9 @@ if st.session_state.scenes:
         )
 
 
-# ================= SCENE PROGRESS STATUS =================
-
-st.caption(
-    f"Completed {min(st.session_state.scene_number, scene_count)} "
-    f"out of {scene_count} planned scenes."
-                    )
-                            
-
 # ==========================================================
-#                 YOUTUBE SEO GENERATOR
+#                  YOUTUBE SEO STUDIO
+#                  SINGLE BUTTON SYSTEM
 # ==========================================================
 
 if (
@@ -2365,11 +2358,32 @@ if (
     st.markdown("## 🚀 05 — YOUTUBE SEO STUDIO")
 
     st.success(
-        "Your project is complete! Now create its professional YouTube SEO package."
+        "Your project is complete! Generate your professional YouTube SEO package."
     )
 
     # ------------------------------------------------------
-    # SAVE PROJECT INCLUDING SEO DATA TO CLOUDFLARE
+    # INITIALIZE SEO STEP
+    # ------------------------------------------------------
+
+    if "seo_step" not in st.session_state:
+
+        if st.session_state.get("seo_tags"):
+            st.session_state.seo_step = 4
+
+        elif st.session_state.get("seo_hashtags"):
+            st.session_state.seo_step = 3
+
+        elif st.session_state.get("seo_description"):
+            st.session_state.seo_step = 2
+
+        elif st.session_state.get("seo_title"):
+            st.session_state.seo_step = 1
+
+        else:
+            st.session_state.seo_step = 0
+
+    # ------------------------------------------------------
+    # SAVE SEO PROJECT TO CLOUDFLARE
     # ------------------------------------------------------
 
     def save_seo_project():
@@ -2386,8 +2400,8 @@ if (
                 "dialogue_language", "English"
             ),
 
-            # SEO DATA
-            "seo_started": st.session_state.seo_started,
+            "seo_started": True,
+            "seo_step": st.session_state.seo_step,
             "seo_title": st.session_state.seo_title,
             "seo_description": st.session_state.seo_description,
             "seo_hashtags": st.session_state.seo_hashtags,
@@ -2403,221 +2417,145 @@ if (
         )
 
     # ------------------------------------------------------
-    # COMMON PROJECT CONTEXT FOR SEO
+    # COMPLETE PROJECT CONTEXT
     # ------------------------------------------------------
 
     seo_context = f"""
-You are an expert YouTube SEO strategist.
+You are an expert professional YouTube SEO strategist.
 
-Analyze this complete project carefully.
+Carefully analyze the complete project.
 
-MOVIE / PROJECT TITLE:
+PROJECT TITLE:
 {st.session_state.movie_title}
 
-MASTER CONTEXT:
+ORIGINAL MASTER PROMPT AND CATEGORY:
 {st.session_state.movie_context}
 
-PROJECT CATEGORY AND IDEA:
+SELECTED IDEA:
 {st.session_state.get("selected_movie_idea", "")}
 
 COMPLETE STORY:
 {st.session_state.story}
 
-CHARACTER INFORMATION:
+CHARACTER BIBLE:
 {st.session_state.characters}
 
-LATEST GENERATED SCENE:
+LATEST SCENE:
 {st.session_state.scenes[-1] if st.session_state.scenes else ""}
 
-VIDEO FORMAT:
+VIDEO ASPECT RATIO:
 {st.session_state.aspect_ratio}
 
-IMPORTANT RULES:
+IMPORTANT INSTRUCTIONS:
 
-- Identify the actual content category.
-- Do not assume every project is a fictional movie.
-- Optimize for relevant YouTube searches.
-- Target English-speaking audiences in USA, UK, Canada and UAE.
-- Use natural, professional English.
-- Avoid misleading clickbait and irrelevant keywords.
-- Never invent content that is not in the project.
+- Identify the actual project category.
+- Never assume every project is a fictional movie.
+- Generate SEO relevant to the exact project.
+- Target USA, UK, Canada and UAE audiences.
+- Use professional natural English.
+- Focus on searchable keywords and viewer interest.
+- Avoid misleading clickbait.
+- Never invent content.
+- Maintain consistency with the actual project.
 """
 
     # ------------------------------------------------------
-    # START SEO GENERATOR
+    # SINGLE GENERATION BUTTON
     # ------------------------------------------------------
 
-    if not st.session_state.seo_started:
+    seo_steps = [
+        {
+            "label": "🎯 GENERATE TITLE",
+            "loading": "Creating professional YouTube title..."
+        },
+        {
+            "label": "📝 GENERATE DESCRIPTION",
+            "loading": "Creating professional SEO description..."
+        },
+        {
+            "label": "#️⃣ GENERATE HASHTAGS",
+            "loading": "Finding relevant YouTube hashtags..."
+        },
+        {
+            "label": "🔍 GENERATE TAG KEYWORDS",
+            "loading": "Creating searchable YouTube tags..."
+        }
+    ]
+
+    current_step = st.session_state.seo_step
+
+    if current_step < 4:
+
+        button_label = seo_steps[current_step]["label"]
 
         if st.button(
-            "🚀 GENERATE YOUTUBE SEO",
-            key="start_youtube_seo"
+            button_label,
+            key="single_youtube_seo_button",
+            use_container_width=True
         ):
 
-            st.session_state.seo_started = True
+            with st.spinner(seo_steps[current_step]["loading"]):
 
-            save_result = save_seo_project()
+                # ==========================================
+                # STEP 1 — TITLE
+                # ==========================================
 
-            if not save_result.get("success"):
-                st.warning(
-                    "SEO started, but Cloudflare save failed: "
-                    + str(save_result.get("error", save_result))
-                )
-
-            st.rerun()
-
-    # ------------------------------------------------------
-    # STEP 1 — GENERATE TITLE
-    # ------------------------------------------------------
-
-    if st.session_state.seo_started:
-
-        st.markdown("### ① YOUTUBE SEO TITLE")
-
-        if not st.session_state.seo_title:
-
-            if st.button(
-                "🎯 GENERATE TITLE",
-                key="generate_seo_title"
-            ):
-
-                with st.spinner("Creating professional SEO title..."):
+                if current_step == 0:
 
                     prompt = seo_context + """
 
 TASK:
 Generate ONE ultra-professional YouTube title.
 
-REQUIREMENTS:
+STRICT REQUIREMENTS:
+
 - Maximum 100 characters.
-- Highly relevant to the actual project.
-- Searchable and clickable.
-- Natural English.
-- Create curiosity without misleading viewers.
-- Do not add explanations.
-- Return only the final title.
+- Highly searchable.
+- Attractive and clickable.
+- Relevant to the actual project.
+- Target English-speaking audiences.
+- Natural professional English.
+- No misleading clickbait.
+- No explanation.
+- Return ONLY the final title.
 """
 
-                    result = generate(prompt)
+                # ==========================================
+                # STEP 2 — DESCRIPTION
+                # ==========================================
 
-                    if result:
+                elif current_step == 1:
 
-                        st.session_state.seo_title = str(result).strip()
-
-                        save_result = save_seo_project()
-
-                        if not save_result.get("success"):
-                            st.error(
-                                "Title generated, but save failed: "
-                                + str(save_result.get("error", save_result))
-                            )
-
-                        st.rerun()
-
-        else:
-
-            st.code(
-                st.session_state.seo_title,
-                language=None
-            )
-
-            st.download_button(
-                "⬇️ DOWNLOAD TITLE",
-                st.session_state.seo_title,
-                file_name="youtube_title.txt",
-                mime="text/plain",
-                key="download_seo_title"
-            )
-
-        # --------------------------------------------------
-        # STEP 2 — GENERATE DESCRIPTION
-        # --------------------------------------------------
-
-        if st.session_state.seo_title:
-
-            st.divider()
-            st.markdown("### ② YOUTUBE SEO DESCRIPTION")
-
-            if not st.session_state.seo_description:
-
-                if st.button(
-                    "📝 GENERATE DESCRIPTION",
-                    key="generate_seo_description"
-                ):
-
-                    with st.spinner("Creating SEO description..."):
-
-                        prompt = seo_context + f"""
+                    prompt = seo_context + f"""
 
 FINAL YOUTUBE TITLE:
 {st.session_state.seo_title}
 
 TASK:
-Write a professional YouTube description.
+Generate an ultra-professional YouTube description.
 
 REQUIREMENTS:
+
 - Maximum 5000 characters.
-- Strong opening hook.
-- Natural searchable keywords.
-- Accurate summary of the actual project.
-- Professional English.
-- Engaging but not misleading.
-- Include a suitable call to action.
-- Do not invent links or social media accounts.
-- Do not generate hashtags in this step.
-- Return only the description.
+- Powerful opening hook.
+- Professional and engaging writing.
+- Relevant primary and secondary keywords.
+- Accurate summary of the project.
+- Natural SEO optimization.
+- Target USA, UK, Canada and UAE.
+- Suitable call to action.
+- Do not invent links or social accounts.
+- Do not generate hashtags here.
+- Return ONLY the description.
 """
 
-                        result = generate(prompt)
+                # ==========================================
+                # STEP 3 — HASHTAGS
+                # ==========================================
 
-                        if result:
+                elif current_step == 2:
 
-                            st.session_state.seo_description = str(result).strip()
-
-                            save_result = save_seo_project()
-
-                            if not save_result.get("success"):
-                                st.error(
-                                    "Description generated, but save failed: "
-                                    + str(save_result.get("error", save_result))
-                                )
-
-                            st.rerun()
-
-            else:
-
-                st.code(
-                    st.session_state.seo_description,
-                    language=None
-                )
-
-                st.download_button(
-                    "⬇️ DOWNLOAD DESCRIPTION",
-                    st.session_state.seo_description,
-                    file_name="youtube_description.txt",
-                    mime="text/plain",
-                    key="download_seo_description"
-                )
-
-        # --------------------------------------------------
-        # STEP 3 — GENERATE HASHTAGS
-        # --------------------------------------------------
-
-        if st.session_state.seo_description:
-
-            st.divider()
-            st.markdown("### ③ YOUTUBE HASHTAGS")
-
-            if not st.session_state.seo_hashtags:
-
-                if st.button(
-                    "#️⃣ GENERATE HASHTAGS",
-                    key="generate_seo_hashtags"
-                ):
-
-                    with st.spinner("Finding relevant hashtags..."):
-
-                        prompt = seo_context + f"""
+                    prompt = seo_context + f"""
 
 YOUTUBE TITLE:
 {st.session_state.seo_title}
@@ -2626,66 +2564,25 @@ YOUTUBE DESCRIPTION:
 {st.session_state.seo_description}
 
 TASK:
-Generate 8 to 12 highly relevant YouTube hashtags.
+Generate 8 to 12 relevant YouTube hashtags.
 
 REQUIREMENTS:
+
 - Relevant to the actual project.
-- Include useful category-specific hashtags.
+- Include category-specific hashtags.
+- Include useful topic keywords.
 - Avoid unrelated trending hashtags.
-- No explanations.
-- Return hashtags only, separated by spaces.
+- No explanation.
+- Return ONLY hashtags separated by spaces.
 """
 
-                        result = generate(prompt)
+                # ==========================================
+                # STEP 4 — TAG KEYWORDS
+                # ==========================================
 
-                        if result:
+                elif current_step == 3:
 
-                            st.session_state.seo_hashtags = str(result).strip()
-
-                            save_result = save_seo_project()
-
-                            if not save_result.get("success"):
-                                st.error(
-                                    "Hashtags generated, but save failed: "
-                                    + str(save_result.get("error", save_result))
-                                )
-
-                            st.rerun()
-
-            else:
-
-                st.code(
-                    st.session_state.seo_hashtags,
-                    language=None
-                )
-
-                st.download_button(
-                    "⬇️ DOWNLOAD HASHTAGS",
-                    st.session_state.seo_hashtags,
-                    file_name="youtube_hashtags.txt",
-                    mime="text/plain",
-                    key="download_seo_hashtags"
-                )
-
-        # --------------------------------------------------
-        # STEP 4 — GENERATE TAG KEYWORDS
-        # --------------------------------------------------
-
-        if st.session_state.seo_hashtags:
-
-            st.divider()
-            st.markdown("### ④ YOUTUBE TAG KEYWORDS")
-
-            if not st.session_state.seo_tags:
-
-                if st.button(
-                    "🔍 GENERATE TAG KEYWORDS",
-                    key="generate_seo_tags"
-                ):
-
-                    with st.spinner("Researching relevant SEO keywords..."):
-
-                        prompt = seo_context + f"""
+                    prompt = seo_context + f"""
 
 YOUTUBE TITLE:
 {st.session_state.seo_title}
@@ -2693,96 +2590,138 @@ YOUTUBE TITLE:
 YOUTUBE DESCRIPTION:
 {st.session_state.seo_description}
 
-HASHTAGS:
+YOUTUBE HASHTAGS:
 {st.session_state.seo_hashtags}
 
 TASK:
 Generate professional YouTube video tags.
 
 REQUIREMENTS:
-- Maximum 500 characters in total.
+
+- Maximum 500 characters total.
 - Include primary search keywords.
-- Include relevant secondary keywords.
-- Include category-specific search phrases.
-- Include relevant long-tail search terms.
+- Include secondary search keywords.
+- Include category-specific phrases.
+- Include relevant long-tail keywords.
 - No hashtags.
 - No numbering.
 - No explanations.
-- Separate every tag with a comma.
-- Return only the comma-separated tags.
+- Separate tags with commas.
+- Return ONLY comma-separated tags.
 """
 
-                        result = generate(prompt)
+                # ==========================================
+                # GENERATE RESULT
+                # ==========================================
 
-                        if result:
+                result = generate(prompt)
 
-                            st.session_state.seo_tags = str(result).strip()
+                if result and str(result).strip():
 
-                            save_result = save_seo_project()
+                    generated_text = str(result).strip()
 
-                            if not save_result.get("success"):
-                                st.error(
-                                    "Tags generated, but save failed: "
-                                    + str(save_result.get("error", save_result))
-                                )
+                    if current_step == 0:
+                        st.session_state.seo_title = generated_text
 
-                            st.rerun()
+                    elif current_step == 1:
+                        st.session_state.seo_description = generated_text
 
-            else:
+                    elif current_step == 2:
+                        st.session_state.seo_hashtags = generated_text
 
-                st.code(
-                    st.session_state.seo_tags,
-                    language=None
-                )
+                    elif current_step == 3:
+                        st.session_state.seo_tags = generated_text
 
-                st.download_button(
-                    "⬇️ DOWNLOAD TAG KEYWORDS",
-                    st.session_state.seo_tags,
-                    file_name="youtube_tags.txt",
-                    mime="text/plain",
-                    key="download_seo_tags"
-                )
+                    # MOVE TO NEXT STEP ONLY AFTER SUCCESS
 
-        # --------------------------------------------------
-        # SEO PACKAGE COMPLETED
-        # --------------------------------------------------
+                    st.session_state.seo_step = current_step + 1
+                    st.session_state.seo_started = True
 
-        if (
-            st.session_state.seo_title
-            and st.session_state.seo_description
-            and st.session_state.seo_hashtags
-            and st.session_state.seo_tags
-        ):
+                    # SAVE TO CLOUDFLARE
 
-            st.divider()
+                    save_result = save_seo_project()
 
-            st.success("🎉 YOUR COMPLETE YOUTUBE SEO PACKAGE IS READY!")
+                    if not save_result.get("success"):
 
-            complete_package = f"""
-YOUTUBE SEO PACKAGE
+                        st.warning(
+                            "SEO generated, but Cloudflare save failed: "
+                            + str(save_result.get("error", save_result))
+                        )
 
-TITLE:
-{st.session_state.seo_title}
+                else:
 
-DESCRIPTION:
-{st.session_state.seo_description}
+                    st.error(
+                        "Generation failed. Please try again."
+                    )
 
-HASHTAGS:
-{st.session_state.seo_hashtags}
+    # ------------------------------------------------------
+    # ONE RESULT DISPLAY AREA
+    # ONLY LATEST RESULT WILL BE SHOWN
+    # ------------------------------------------------------
 
-TAG KEYWORDS:
-{st.session_state.seo_tags}
-"""
+    st.divider()
 
-            st.download_button(
-                "📦 DOWNLOAD COMPLETE SEO PACKAGE",
-                complete_package,
-                file_name="complete_youtube_seo.txt",
-                mime="text/plain",
-                key="download_complete_seo"
+    step = st.session_state.seo_step
+
+    if step == 1:
+
+        st.markdown("### 🎯 GENERATED YOUTUBE TITLE")
+
+        st.code(
+            st.session_state.seo_title,
+            language=None
+        )
+
+    elif step == 2:
+
+        st.markdown("### 📝 GENERATED YOUTUBE DESCRIPTION")
+
+        st.code(
+            st.session_state.seo_description,
+            language=None
+        )
+
+    elif step == 3:
+
+        st.markdown("### #️⃣ GENERATED YOUTUBE HASHTAGS")
+
+        st.code(
+            st.session_state.seo_hashtags,
+            language=None
+        )
+
+    elif step == 4:
+
+        st.markdown("### 🔍 GENERATED YOUTUBE TAG KEYWORDS")
+
+        st.code(
+            st.session_state.seo_tags,
+            language=None
+        )
+
+        st.success(
+            "🎉 YOUR COMPLETE YOUTUBE SEO PACKAGE IS READY!"
+        )
+
+    # ------------------------------------------------------
+    # COMPLETION STATUS
+    # ------------------------------------------------------
+
+    if step == 4:
+
+        st.caption(
+            "All four SEO steps have been successfully completed. "
+            "Your SEO generation button is now disabled."
 )
+        
 
-            
+# ================= SCENE PROGRESS STATUS =================
+
+st.caption(
+    f"Completed {min(st.session_state.scene_number, scene_count)} "
+    f"out of {scene_count} planned scenes."
+                    )
+                            
 # ================= RESET PROJECT =================
 
 st.divider()
