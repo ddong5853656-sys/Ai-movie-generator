@@ -1251,43 +1251,231 @@ if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
 
     else:
 
-        with st.spinner("Creating your Hollywood movie story..."):
+        with st.spinner("Analyzing category and creating your complete content..."):
 
             dialogue_instruction = (
                 "Write all character dialogues in English."
                 if st.session_state.get("dialogue_language", "English") == "English"
-                else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, story descriptions, headings and action descriptions in professional English."
+                else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, descriptions, headings and action descriptions in professional English."
             )
 
             prompt = context + """
 
-Create a complete original Hollywood movie story.
+==================================================
+CATEGORY-AWARE CONTENT GENERATION SYSTEM
+==================================================
+
+YOUR FIRST TASK:
+
+Carefully analyze the ORIGINAL MASTER PROMPT,
+SELECTED IDEA, TITLE, CATEGORY and USER REQUIREMENTS.
+
+Identify the exact category and content type.
+
+The user's input may belong to ANY category, including:
+
+- Horror
+- Action
+- Adventure
+- Fantasy
+- Science Fiction
+- Romance
+- Thriller
+- Mystery
+- Comedy
+- Drama
+- Documentary
+- History
+- Education
+- Science
+- Technology
+- Artificial Intelligence
+- Gaming
+- Business
+- Motivation
+- Animals and Wildlife
+- Nature
+- Travel
+- News and Current Affairs
+- Health and Fitness
+- Lifestyle
+- Entertainment
+- Or ANY other category.
+
+IMPORTANT:
+
+These are examples only.
+Do not restrict the user's input to this list.
+
+You MUST identify the actual category from the user's
+Master Prompt and selected idea.
+
+Do not automatically assume that every project is a
+fictional movie or Hollywood story.
+
+==================================================
+CATEGORY-SPECIFIC CONTENT RULES
+==================================================
+
+1. FICTIONAL STORY CATEGORIES:
+
+For Horror, Action, Adventure, Fantasy, Romance,
+Thriller, Mystery, Comedy, Drama, Sci-Fi and similar
+fictional categories:
+
+Create a complete original cinematic story.
 
 Include:
+- Powerful opening hook.
+- Main characters and motivations.
+- Central conflict.
+- Suspense and engaging developments.
+- Original plot twists where appropriate.
+- Emotional moments where appropriate.
+- Interesting and logically connected locations.
+- Major climax.
+- Satisfying ending.
 
-1. Powerful opening hook.
-2. Main characters and motivations.
-3. Central conflict.
-4. Suspense and action.
-5. Original plot twists.
-6. Emotional moments.
-7. Multiple interesting locations.
-8. Major climax.
-9. Satisfying ending.
+Maintain strong character and story continuity.
 
-Create a detailed story structure suitable
-for the selected movie duration.
+2. DOCUMENTARY AND HISTORY:
 
-Follow the selected movie title and story idea carefully.
-Do not replace the selected idea with a different story.
+Create a complete documentary-style script.
 
-Keep the story internally consistent.
-Do not introduce random characters or villains.
+Include:
+- Powerful factual opening hook.
+- Historical or documentary context.
+- Logical chronological or subject-based structure.
+- Important events and details.
+- Engaging narration.
+- Strong conclusion.
 
-IMPORTANT DIALOGUE LANGUAGE:
+Do not invent historical facts or present fiction
+as real information.
+
+3. EDUCATION AND SCIENCE:
+
+Create a complete educational script.
+
+Include:
+- Engaging introduction.
+- Clear explanation of the subject.
+- Step-by-step learning structure.
+- Relevant examples.
+- Important facts and concepts.
+- Strong educational conclusion.
+
+Use accurate and understandable explanations.
+
+4. GAMING:
+
+Create a complete gaming video script based on
+the actual game or gaming concept.
+
+Include:
+- Engaging gaming introduction.
+- Gameplay-related structure.
+- Challenges, objectives or progression.
+- Interesting developments.
+- Appropriate commentary.
+- Strong ending.
+
+Do not turn gaming content into an unrelated movie.
+
+5. TECHNOLOGY AND AI:
+
+Create a complete technology or AI video script.
+
+Include:
+- Powerful introduction.
+- Explain the topic clearly.
+- Important features and developments.
+- Practical examples.
+- Benefits and limitations where relevant.
+- Engaging conclusion.
+
+6. BUSINESS AND MOTIVATION:
+
+Create a complete professional script matching
+the user's exact topic.
+
+Include:
+- Strong opening.
+- Relevant information and explanation.
+- Practical examples.
+- Logical progression.
+- Useful takeaways.
+- Strong conclusion.
+
+7. ALL OTHER CATEGORIES:
+
+Create content in the exact format, style and structure
+that naturally belongs to the user's category.
+
+Never force an unrelated movie-story structure
+onto a different category.
+
+==================================================
+VIDEO FORMAT AND DURATION
+==================================================
+
+Follow the user's selected video format and duration
+from the original context.
+
+If LONG VIDEO is selected:
+Create a complete, detailed script suitable for
+the selected duration in minutes.
+
+If SHORT VIDEO is selected:
+Create a concise, engaging script suitable for
+the selected short-video duration.
+
+Respect the selected duration carefully.
+
+Do not ignore the user's selected duration.
+Do not generate individual scenes yet.
+
+==================================================
+TITLE AND IDEA ACCURACY
+==================================================
+
+Follow the original title, Master Prompt and selected
+idea carefully.
+
+Do not change the subject or category.
+
+Do not replace the selected idea with a different concept.
+
+Do not introduce unrelated characters, topics,
+events or information.
+
+Make the content original, professional, engaging
+and suitable for the intended audience.
+
+==================================================
+DIALOGUE LANGUAGE
+==================================================
+
+For fictional content containing character dialogues:
+
 """ + dialogue_instruction + """
 
+For documentary, educational, gaming, technology
+and other non-fiction scripts, write narration and
+spoken commentary in professional English unless
+the user explicitly requests another language.
+
+==================================================
+FINAL INSTRUCTION
+==================================================
+
+Generate the COMPLETE content according to the
+identified category, selected video format,
+selected duration, title and Master Prompt.
+
 Do not generate individual scenes yet.
+
+Return the complete content only.
 """
 
             result = generate(prompt)
@@ -1353,7 +1541,9 @@ if st.session_state.story:
             file_name="complete_movie_story.txt",
             mime="text/plain",
             key="download_complete_movie_story"
-            )
+        )
+        
+
             
 # ================= CHARACTER BIBLE =================
 
