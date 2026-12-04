@@ -1,15 +1,22 @@
+
+# ================= STANDARD LIBRARY IMPORTS =================
+
+import base64
+import hashlib
+import hmac
 import io
+import json
 import os
+import re
+import time
+
+# ================= THIRD-PARTY IMPORTS =================
+
+import requests
 import streamlit as st
+
 from google import genai
 from google.genai import types
-import time
-import re
-import json
-import hmac
-import hashlib
-import base64
-import requests
 from streamlit_local_storage import LocalStorage
 
 
