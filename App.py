@@ -137,39 +137,36 @@ st.set_page_config(
 st.markdown("""
 <style>
 
-/* GOLD BUTTON TEXT - DARK RED */
-.stButton > button {
+/* BUTTON TEXT - DARK RED */
+.stButton button,
+.stButton button p,
+.stButton button span,
+.stButton button div {
     color: #650000 !important;
+    -webkit-text-fill-color: #650000 !important;
     font-weight: 800 !important;
 }
 
-.stButton > button:hover {
+/* BUTTON HOVER */
+.stButton button:hover,
+.stButton button:hover p,
+.stButton button:hover span {
     color: #650000 !important;
+    -webkit-text-fill-color: #650000 !important;
 }
 
-/* FULL DARK RED STREAMLIT HEADER */
-[data-testid="stHeader"] {
-    background-color: #650000 !important;
-}
-
-/* TOOLBAR BACKGROUND */
+/* DARK RED HEADER */
+[data-testid="stHeader"],
 [data-testid="stToolbar"] {
     background-color: #650000 !important;
 }
 
-/* HEADER ICONS */
-[data-testid="stHeader"] button {
-    color: #FFFFFF !important;
-}
-
-/* HEADER TEXT */
 [data-testid="stHeader"] * {
     color: #FFFFFF !important;
 }
 
 </style>
 """, unsafe_allow_html=True)
-
 
 
 # =====================================
