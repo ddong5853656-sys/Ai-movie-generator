@@ -321,67 +321,112 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 
 # ================= DESIGN =================
 
+
 st.markdown("""
 <style>
+
+/* MAIN APP BACKGROUND */
 .stApp {
     background: linear-gradient(135deg, #080E1D, #111C35, #10172B);
     color: #F4F6FC;
 }
+
+/* SIDEBAR */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #101C36, #080F20);
     border-right: 1px solid #293D62;
 }
+
+/* GOLD HEADINGS */
 h1, h2, h3 {
     color: #F3C66A !important;
 }
+
+/* GENERAL TEXT */
 p, label, .stMarkdown {
     color: #E0E8F8;
 }
-.stTextInput input, .stTextArea textarea,
+
+/* INPUT FIELDS */
+.stTextInput input,
+.stTextArea textarea,
 .stSelectbox div[data-baseweb="select"] > div,
 .stNumberInput input {
     background-color: #10264A !important;
-    color: white !important;
+    color: #FFFFFF !important;
     border: 1px solid #34547F !important;
     border-radius: 10px !important;
 }
+
+/* INPUT PLACEHOLDERS */
 .stTextInput input::placeholder,
 .stTextArea textarea::placeholder {
     color: #A9B9D2 !important;
 }
-.stButton > button, .stDownloadButton > button {
+
+/* GOLD BUTTON BACKGROUND + DARK RED TEXT */
+.stButton > button,
+.stDownloadButton > button {
     background: linear-gradient(100deg, #B77A25, #F3CD76) !important;
-    color: #10172B !important;
+    color: #650000 !important;
+    -webkit-text-fill-color: #650000 !important;
     border: none !important;
     border-radius: 11px !important;
     font-weight: 800 !important;
     min-height: 46px;
     width: 100%;
 }
+
+/* FORCE DARK RED BUTTON TEXT */
+.stButton > button *,
+.stDownloadButton > button * {
+    color: #650000 !important;
+    -webkit-text-fill-color: #650000 !important;
+}
+
+/* BUTTON HOVER */
 .stButton > button:hover,
 .stDownloadButton > button:hover {
     background: linear-gradient(100deg, #F3CD76, #FFE5A3) !important;
-    color: #080E1D !important;
+    color: #650000 !important;
+    -webkit-text-fill-color: #650000 !important;
 }
+
+/* HOVER TEXT */
+.stButton > button:hover *,
+.stDownloadButton > button:hover * {
+    color: #650000 !important;
+    -webkit-text-fill-color: #650000 !important;
+}
+
+/* CONTAINERS */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background: rgba(22, 42, 76, 0.65);
     border: 1px solid #30496E;
     border-radius: 15px;
 }
+
+/* METRICS */
 div[data-testid="stMetric"] {
     background: #142847;
     border: 1px solid #38567F;
     padding: 14px;
     border-radius: 12px;
 }
+
+/* DIVIDERS */
 hr {
     border-color: #30496E;
 }
+
+/* PROGRESS BAR */
 .stProgress > div > div {
     background-color: #E6B64D;
 }
+
 </style>
 """, unsafe_allow_html=True)
+
 # ================= SESSION STATE =================
 
 defaults = {
