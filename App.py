@@ -131,6 +131,33 @@ st.set_page_config(
 )
 
 
+st.markdown("""
+<style>
+
+/* FULL DARK RED STREAMLIT HEADER */
+[data-testid="stHeader"] {
+    background-color: #650000 !important;
+}
+
+/* TOOLBAR BACKGROUND */
+[data-testid="stToolbar"] {
+    background-color: #650000 !important;
+}
+
+/* HEADER ICONS */
+[data-testid="stHeader"] button {
+    color: #FFFFFF !important;
+}
+
+/* HEADER TEXT */
+[data-testid="stHeader"] * {
+    color: #FFFFFF !important;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
 # =====================================
 # GOOGLE LOGIN SYSTEM
 # =====================================
