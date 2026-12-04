@@ -156,7 +156,14 @@ st.markdown("""
 
 </style>
 """, unsafe_allow_html=True)
+.stButton > button {
+    color: #650000 !important;
+    font-weight: 800 !important;
+}
 
+.stButton > button:hover {
+    color: #650000 !important;
+}
 
 # =====================================
 # GOOGLE LOGIN SYSTEM
