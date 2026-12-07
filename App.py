@@ -1702,6 +1702,7 @@ the user explicitly requests another language.
 # FINAL INSTRUCTION
 # ==================================================
 
+
 Generate the COMPLETE content according to the
 identified category, selected video format,
 selected duration, title and Master Prompt.
@@ -1711,62 +1712,64 @@ Do not generate individual scenes yet.
 Return the complete content only.
 """
 
-                            result = generate(prompt)
+    result = generate(prompt)
 
-              if result:
+    if result:
 
-                  st.session_state.story = result
-                  st.session_state.characters = ""
-                  st.session_state.scenes = []
-                  st.session_state.scene_number = 0
-                  st.session_state.movie_context = context
-                  st.session_state.movie_title = title
+        st.session_state.story = result
+        st.session_state.characters = ""
+        st.session_state.scenes = []
+        st.session_state.scene_number = 0
+        st.session_state.movie_context = context
+        st.session_state.movie_title = title
 
-                  # RESET SEO DATA FOR NEW STORY
-                  st.session_state.seo_started = False
-                  st.session_state.seo_step = 0
-                  st.session_state.seo_title = ""
-                  st.session_state.seo_description = ""
-                  st.session_state.seo_hashtags = ""
-                  st.session_state.seo_tags = ""
+        # RESET SEO DATA FOR NEW STORY
+        st.session_state.seo_started = False
+        st.session_state.seo_step = 0
+        st.session_state.seo_title = ""
+        st.session_state.seo_description = ""
+        st.session_state.seo_hashtags = ""
+        st.session_state.seo_tags = ""
 
-                  project_data = {
-                      "story": st.session_state.story,
-                      "characters": st.session_state.characters,
-                      "scenes": st.session_state.scenes,
-                      "scene_number": st.session_state.scene_number,
-                      "movie_context": st.session_state.movie_context,
-                      "movie_title": st.session_state.movie_title,
-                      "aspect_ratio": st.session_state.aspect_ratio,
-                      "dialogue_language": st.session_state.get(
-                          "dialogue_language", "English"
-                      ),
-                      "seo_started": st.session_state.seo_started,
-                      "seo_step": st.session_state.seo_step,
-                      "seo_title": st.session_state.seo_title,
-                      "seo_description": st.session_state.seo_description,
-                      "seo_hashtags": st.session_state.seo_hashtags,
-                      "seo_tags": st.session_state.seo_tags
-                  }
+        project_data = {
+            "story": st.session_state.story,
+            "characters": st.session_state.characters,
+            "scenes": st.session_state.scenes,
+            "scene_number": st.session_state.scene_number,
+            "movie_context": st.session_state.movie_context,
+            "movie_title": st.session_state.movie_title,
+            "aspect_ratio": st.session_state.aspect_ratio,
+            "dialogue_language": st.session_state.get(
+                "dialogue_language", "English"
+            ),
+            "seo_started": st.session_state.seo_started,
+            "seo_step": st.session_state.seo_step,
+            "seo_title": st.session_state.seo_title,
+            "seo_description": st.session_state.seo_description,
+            "seo_hashtags": st.session_state.seo_hashtags,
+            "seo_tags": st.session_state.seo_tags
+        }
 
-                  save_result = storage_request(
-                      method="POST",
-                      data={
-                          "project_data": project_data,
-                          "email": st.user.email
-                      }
-                  )
+        save_result = storage_request(
+            method="POST",
+            data={
+                "project_data": project_data,
+                "email": st.user.email
+            }
+        )
 
-                  if not save_result.get("success"):
-                      st.error(
-                          "Cloudflare save failed: "
-                          + str(save_result.get("error", save_result))
-                      )
+        if not save_result.get("success"):
+            st.error(
+                "Cloudflare save failed: "
+                + str(save_result.get("error", save_result))
+            )
 
-                  st.rerun()
+        st.rerun()
 
-              else:
-                  st.error("Story generation failed. Please try again.")
+    else:
+        st.error("Story generation failed. Please try again.")
+        
+
                   
 # ==================================================
 # DISPLAY GENERATED MOVIE STORY
