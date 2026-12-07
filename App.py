@@ -939,6 +939,7 @@ Return ONLY the 20 ideas.
 
 # ================= GENERATE 20 MORE IDEAS =================
 
+
 if len(st.session_state.movie_ideas) >= 20:
 
     if st.button(
@@ -947,20 +948,55 @@ if len(st.session_state.movie_ideas) >= 20:
         use_container_width=True
     ):
 
-        with st.spinner("Creating 20 more unique ideas..."):
+        previous_ideas = "\n".join(
+            f"- {idea}"
+            for idea in st.session_state.movie_ideas
+        )
 
-            previous_ideas = "\n".join(
-                f"- {idea}"
-                for idea in st.session_state.movie_ideas
+        # TITLE MODE
+        if st.session_state.get("movie_ideas_mode") == "title":
+
+            source = st.session_state.movie_ideas_source
+            category = st.session_state.movie_ideas_category
+
+            more_ideas_prompt = f"""
+MOVIE STORY TITLE:
+{source}
+
+CONTENT CATEGORY:
+{category}
+
+PREVIOUSLY GENERATED IDEAS:
+{previous_ideas}
+
+TASK:
+Generate EXACTLY 20 NEW and original ideas.
+
+STRICT RULES:
+- All ideas must relate to the same movie title.
+- Follow the exact same content category.
+- Do NOT repeat or rephrase previous ideas.
+- Every idea must be different.
+- Explain each idea in 2 to 3 Roman Urdu sentences.
+- Use Roman Urdu only, never Urdu script.
+- Do not write complete stories or scenes.
+
+Return ONLY 20 numbered ideas.
+"""
+
+        # MASTER PROMPT MODE
+        else:
+
+            source = st.session_state.get(
+                "movie_ideas_source", title
             )
 
             more_ideas_prompt = f"""
 ORIGINAL USER TITLE / MASTER PROMPT:
 
-{title}
+{source}
 
 PREVIOUSLY GENERATED IDEAS:
-
 {previous_ideas}
 
 TASK:
@@ -982,6 +1018,8 @@ Each idea must be on a separate line.
 
 Return ONLY the 20 ideas.
 """
+
+        with st.spinner("Creating 20 more unique ideas..."):
 
             more_result = generate(more_ideas_prompt)
 
@@ -1015,7 +1053,8 @@ Return ONLY the 20 ideas.
 
                     st.warning(
                         "No new unique ideas were received. Please try again."
-                    )
+                               )
+                    
 
 
 # ================= DISPLAY AND SELECT IDEAS =================
