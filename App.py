@@ -1467,31 +1467,30 @@ Write prompts in professional English.
 """
 
 # ================= STORY GENERATOR =================
-
-
 st.divider()
 
 st.markdown("## 📖 02 — STORY GENERATOR")
 
 if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
 
-    if not title.strip():
-        st.warning("Please enter your movie title first.")
+  movie_title = st.session_state.get("movie_title_input", "").strip()
 
-    elif not story_idea.strip():
-        st.warning("Please select a movie idea or write your own story idea.")
+elif not story_idea.strip():  
+    st.warning("Please select a movie idea or write your own story idea.")  
 
-    else:
+else:  
 
-        with st.spinner("Analyzing category and creating your complete content..."):
+    with st.spinner("Analyzing category and creating your complete content..."):  
 
-            dialogue_instruction = (
-                "Write all character dialogues in English."
-                if st.session_state.get("dialogue_language", "English") == "English"
-                else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, descriptions, headings and action descriptions in professional English."
-            )
+        dialogue_instruction = (  
+            "Write all character dialogues in English."  
+            if st.session_state.get("dialogue_language", "English") == "English"  
+            else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, descriptions, headings and action descriptions in professional English."  
+        )  
 
-            prompt = context + """
+        prompt = context + """
+
+
 
 ==================================================
 CATEGORY-AWARE CONTENT GENERATION SYSTEM
