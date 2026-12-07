@@ -869,12 +869,24 @@ def parse_movie_ideas(result):
 
 # ================= GENERATE FIRST 20 IDEAS =================
 
+
 st.markdown("### 💡 GENERATE 20 IDEAS")
 
 st.write(
-    "Enter a title or any Master Prompt. "
-    "AI will generate 20 unique ideas related to your exact topic or category."
+    "Enter a Movie Story Title or a Master Prompt. "
+    "AI will generate 20 unique ideas."
 )
+
+# Separate mode tracking
+if "movie_ideas_mode" not in st.session_state:
+    st.session_state.movie_ideas_mode = "master"
+
+if "movie_ideas_source" not in st.session_state:
+    st.session_state.movie_ideas_source = ""
+
+if "movie_ideas_category" not in st.session_state:
+    st.session_state.movie_ideas_category = ""
+
 
 if st.button(
     "✨ GENERATE 20 IDEAS",
@@ -882,18 +894,93 @@ if st.button(
     use_container_width=True
 ):
 
-    if not title.strip():
+    # Read the separate Movie Story Title input
+    movie_title_value = st.session_state.get(
+        "movie_title_input", ""
+    ).strip()
 
-        st.warning("Please enter a Title or Master Prompt first.")
+    # Existing Master Prompt text box
+    master_prompt_value = title.strip()
 
-    else:
+    # TITLE MODE
+    if movie_title_value:
 
-        with st.spinner("Creating 20 unique ideas..."):
+        selected_category = st.session_state.get(
+            "content_genre_option", ""
+        )
+
+        if selected_category == "Custom":
+            selected_category = st.session_state.get(
+                "custom_content_genre", ""
+            ).strip()
+
+        if not selected_category:
+            st.warning("Please select a Content Category first.")
+
+        elif selected_category == "Based on Master Prompt / Selected Idea":
+            st.warning(
+                "Please select a specific category for Title to Ideas."
+            )
+
+        else:
 
             ideas_prompt = f"""
+MOVIE STORY TITLE:
+{movie_title_value}
+
+SELECTED CONTENT CATEGORY:
+{selected_category}
+
+TASK:
+Generate EXACTLY 20 different, original and creative ideas.
+
+STRICT RULES:
+- Every idea must be directly inspired by the movie title.
+- Every idea must strictly match the selected category.
+- Keep the main concept of the title recognizable.
+- Do not change the selected category.
+- Do not generate unrelated ideas.
+- Every idea must be different and original.
+- Explain each idea in 2 to 3 Roman Urdu sentences.
+- Use Roman Urdu only, never Urdu script.
+- Do not write complete stories.
+- Do not generate scenes or character descriptions.
+
+OUTPUT:
+Write EXACTLY 20 numbered ideas.
+Each idea must be on a separate line.
+Return ONLY the 20 ideas.
+"""
+
+            with st.spinner("Creating 20 title-based ideas..."):
+
+                result = generate(ideas_prompt)
+
+                if result:
+                    parsed_ideas = parse_movie_ideas(result)
+
+                    if parsed_ideas:
+                        st.session_state.movie_ideas = parsed_ideas
+                        st.session_state.selected_movie_idea = ""
+                        st.session_state.movie_ideas_mode = "title"
+                        st.session_state.movie_ideas_source = movie_title_value
+                        st.session_state.movie_ideas_category = selected_category
+
+                        st.success(
+                            f"{len(parsed_ideas)} ideas generated from your title!"
+                        )
+                        st.rerun()
+
+                    else:
+                        st.error("Could not read the generated ideas.")
+
+    # MASTER PROMPT MODE — ORIGINAL FUNCTIONALITY
+    elif master_prompt_value:
+
+        ideas_prompt = f"""
 USER TITLE / MASTER PROMPT:
 
-{title}
+{master_prompt_value}
 
 TASK:
 Create EXACTLY 20 different, original and creative ideas
@@ -917,25 +1004,33 @@ Each idea must be on a separate line.
 Return ONLY the 20 ideas.
 """
 
+        with st.spinner("Creating 20 unique ideas..."):
+
             result = generate(ideas_prompt)
 
             if result:
-
                 parsed_ideas = parse_movie_ideas(result)
 
                 if parsed_ideas:
-
                     st.session_state.movie_ideas = parsed_ideas
                     st.session_state.selected_movie_idea = ""
+                    st.session_state.movie_ideas_mode = "master"
+                    st.session_state.movie_ideas_source = master_prompt_value
+                    st.session_state.movie_ideas_category = ""
 
                     st.success(
                         f"{len(parsed_ideas)} ideas successfully generated!"
                     )
+                    st.rerun()
 
                 else:
-
                     st.error("Could not read the generated ideas.")
 
+    else:
+        st.warning(
+            "Please enter a Movie Story Title or a Master Prompt first."
+            )
+        
 
 # ================= GENERATE 20 MORE IDEAS =================
 
