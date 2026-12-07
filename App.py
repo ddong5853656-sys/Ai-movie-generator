@@ -1493,9 +1493,9 @@ else:
 
 
 
-==================================================
-CATEGORY-AWARE CONTENT GENERATION SYSTEM
-==================================================
+# ==================================================
+# CATEGORY-AWARE CONTENT GENERATION SYSTEM
+# ==================================================
 
 YOUR FIRST TASK:
 
@@ -1545,9 +1545,9 @@ Master Prompt and selected idea.
 Do not automatically assume that every project is a
 fictional movie or Hollywood story.
 
-==================================================
-CATEGORY-SPECIFIC CONTENT RULES
-==================================================
+# ==================================================
+# CATEGORY-SPECIFIC CONTENT RULES
+# ==================================================
 
 1. FICTIONAL STORY CATEGORIES:
 
@@ -1647,9 +1647,9 @@ that naturally belongs to the user's category.
 Never force an unrelated movie-story structure
 onto a different category.
 
-==================================================
-VIDEO FORMAT AND DURATION
-==================================================
+# ==================================================
+# VIDEO FORMAT AND DURATION
+# ==================================================
 
 Follow the user's selected video format and duration
 from the original context.
@@ -1667,9 +1667,9 @@ Respect the selected duration carefully.
 Do not ignore the user's selected duration.
 Do not generate individual scenes yet.
 
-==================================================
-TITLE AND IDEA ACCURACY
-==================================================
+# ==================================================
+# TITLE AND IDEA ACCURACY
+# ==================================================
 
 Follow the original title, Master Prompt and selected
 idea carefully.
@@ -1684,9 +1684,9 @@ events or information.
 Make the content original, professional, engaging
 and suitable for the intended audience.
 
-==================================================
-DIALOGUE LANGUAGE
-==================================================
+# ==================================================
+# DIALOGUE LANGUAGE
+# ==================================================
 
 For fictional content containing character dialogues:
 
@@ -1697,9 +1697,9 @@ and other non-fiction scripts, write narration and
 spoken commentary in professional English unless
 the user explicitly requests another language.
 
-==================================================
-FINAL INSTRUCTION
-==================================================
+# ==================================================
+# FINAL INSTRUCTION
+# ==================================================
 
 Generate the COMPLETE content according to the
 identified category, selected video format,
@@ -1811,9 +1811,9 @@ if st.button("🎨 GENERATE CHARACTER BIBLE", key="character_btn"):
 
             prompt = st.session_state.movie_context + f"""
 
-==================================================
-CATEGORY-AWARE CHARACTER DESIGN SYSTEM
-==================================================
+# ==================================================
+# CATEGORY-AWARE CHARACTER DESIGN SYSTEM
+# ==================================================
 
 PROJECT TITLE:
 {st.session_state.movie_title}
@@ -1836,9 +1836,9 @@ animals or creatures.
 
 Do not automatically assume this is a fictional movie.
 
-==================================================
-CATEGORY-SPECIFIC CHARACTER RULES
-==================================================
+# ==================================================
+# CATEGORY-SPECIFIC CHARACTER RULES
+# ==================================================
 
 1. FICTIONAL MOVIES AND STORIES:
 
@@ -1941,9 +1941,9 @@ Create only relevant profiles.
 Do not force a fictional character system onto
 a category that does not need one.
 
-==================================================
-PERMANENT VISUAL CONTINUITY RULES
-==================================================
+# ==================================================
+# PERMANENT VISUAL CONTINUITY RULES
+# ==================================================
 
 For projects that require recurring visual characters:
 
@@ -1965,9 +1965,9 @@ For projects that require recurring visual characters:
 For real people, preserve factual accuracy and do
 not invent unsupported visual details.
 
-==================================================
-FINAL OUTPUT FORMAT
-==================================================
+# ==================================================
+# FINAL OUTPUT FORMAT
+# ==================================================
 
 Use professional English.
 
