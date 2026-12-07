@@ -1467,6 +1467,7 @@ Write prompts in professional English.
 """
 
 # ================= STORY GENERATOR =================
+
 st.divider()
 
 st.markdown("## 📖 02 — STORY GENERATOR")
