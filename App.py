@@ -1206,124 +1206,43 @@ if "character_bible_locked" not in st.session_state:
     
 # ================= MOVIE SETTINGS =================
 
-
 st.divider()
 
-st.markdown("## 🎥 CONTENT SETTINGS")
+st.markdown("## 🎥 02 — MOVIE SETTINGS")
 
 col1, col2 = st.columns(2)
 
 with col1:
 
-    genre_option = st.selectbox(
-        "Content Category / Genre",
+    duration = st.selectbox(
+        "🎬 Total Video Duration",
         [
-            "Based on Master Prompt / Selected Idea",
-            "Sci-Fi Action",
-            "Fantasy",
-            "Adventure",
-            "Survival",
-            "Horror",
-            "Mystery Thriller",
-            "Epic War",
-            "Romance",
-            "Comedy",
-            "Gaming",
-            "Educational",
-            "Documentary",
-            "Business",
-            "Technology",
-            "Animals & Wildlife",
-            "Entertainment",
-            "Custom"
+            "5 minutes",
+            "10 minutes",
+            "12 minutes",
+            "15 minutes",
+            "20 minutes",
+            "30 minutes",
+            "45 minutes",
+            "60 minutes",
+            "90 minutes",
+            "120 minutes",
+            "Custom Duration"
         ],
-        key="content_genre_option"
+        index=1,
+        key="long_video_duration"
     )
 
-    if genre_option == "Custom":
+    if duration == "Custom Duration":
 
-        genre = st.text_input(
-            "Enter Custom Category / Genre",
-            placeholder="Enter your category..."
-            ,
-            key="custom_content_genre"
+        duration = st.text_input(
+            "Enter Custom Video Duration",
+            placeholder="Example: 25 minutes",
+            key="custom_video_duration"
         )
-
-    else:
-
-        genre = genre_option
-
-    video_type = st.selectbox(
-        "Video Type",
-        [
-            "Long Video",
-            "Short Video"
-        ],
-        key="video_type"
-    )
-
-    if video_type == "Short Video":
-
-        duration = st.selectbox(
-            "Short Video Duration",
-            [
-                "15 seconds",
-                "30 seconds",
-                "45 seconds",
-                "60 seconds",
-                "90 seconds",
-                "3 minutes"
-            ],
-            index=1,
-            key="short_video_duration"
-        )
-
-    else:
-
-        duration = st.selectbox(
-            "Long Video Duration",
-            [
-                "5 minutes",
-                "10 minutes",
-                "15 minutes",
-                "20 minutes",
-                "30 minutes",
-                "45 minutes",
-                "60 minutes",
-                "90 minutes",
-                "120 minutes"
-            ],
-            index=4,
-            key="long_video_duration"
-        )
-
-
-with col2:
-
-    environment = st.selectbox(
-        "Content Environment",
-        [
-            "Multiple Locations",
-            "Single Location",
-            "Indoor",
-            "Outdoor",
-            "Futuristic City",
-            "Dense Jungle",
-            "Desert",
-            "Mountains",
-            "Ocean",
-            "Ancient Kingdom",
-            "Magical World",
-            "Gaming Environment",
-            "Studio Environment",
-            "Real World Environment",
-            "Custom Environment"
-        ],
-        key="content_environment"
-    )
 
     scene_length = st.selectbox(
-        "Video Scene Duration",
+        "🎞️ Scene Duration",
         [
             "5 seconds",
             "10 seconds",
@@ -1335,24 +1254,35 @@ with col2:
         key="scene_duration"
     )
 
-    visual_style = st.selectbox(
-        "Visual Quality",
+
+with col2:
+
+    aspect_ratio = st.selectbox(
+        "📐 Aspect Ratio",
         [
-            "Realistic Hollywood Cinematic",
-            "Photorealistic",
-            "Epic Fantasy Realism",
-            "Photorealistic Action",
-            "Dark Cinematic Thriller",
-            "3D Animation",
-            "2D Animation",
-            "Anime Style",
-            "Documentary Realism",
-            "Professional Commercial",
-            "Gaming Graphics",
-            "Custom Visual Style"
+            "16:9",
+            "9:16"
         ],
-        key="content_visual_style"
+        index=0,
+        key="aspect_ratio"
     )
+
+    dialogue_language = st.selectbox(
+        "🗣️ Dialogue Language",
+        [
+            "English",
+            "Roman Urdu"
+        ],
+        index=0,
+        key="dialogue_language"
+    )
+
+
+st.caption(
+    "AI will automatically understand your story's category, "
+    "locations, environment and cinematic visual style."
+)
+
 
 
 # ================= ASPECT RATIO =================
