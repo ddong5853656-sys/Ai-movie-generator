@@ -433,17 +433,42 @@ hr {
 </style>
 """, unsafe_allow_html=True)
 
+
 # ================= SESSION STATE =================
 
 defaults = {
+    # MAIN STORY
     "story": "",
-    "characters": "",
-    "scenes": [],
-    "scene_number": 0,
+    "movie_title": "",
     "movie_context": "",
-    "movie_title": "THE LAST SUNRISE",
+
+    # CHARACTER & ASSET BIBLE
+    "characters": "",
+    "character_bible": "",
+    "character_bible_locked": False,
+    "story_analysis": "",
+    "story_scene_plan": [],
+    "locked_assets": [],
+
+    # MOVIE SETTINGS
+    "video_duration": "10 Minutes",
+    "scene_duration": "10 Seconds",
     "aspect_ratio": "16:9",
     "dialogue_language": "English",
+
+    # SCENE GENERATOR
+    "scenes": [],
+    "scene_number": 0,
+    "total_scenes": 0,
+    "current_scene": "",
+    "previous_ending_frame": None,
+
+    # STORY WORKFLOW
+    "story_submitted": False,
+    "story_analyzed": False,
+    "scene_plan_created": False,
+
+    # OLD PROJECT COMPATIBILITY
     "movie_ideas": [],
     "selected_movie_idea": "",
     "story_idea_input": "",
@@ -459,6 +484,7 @@ defaults = {
 for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
+        
 
 
 
