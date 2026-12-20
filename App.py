@@ -830,6 +830,7 @@ THE ORIGINAL STORY MUST NEVER BE ALTERED.
 
 """
 
+
 # ================= SCENE PROMPT BUILDER =================
 
 def build_scene_prompt(
@@ -847,88 +848,251 @@ def build_scene_prompt(
     if previous_scene:
 
         continuity_section = f"""
-PREVIOUS SCENE:
+PREVIOUS SCENE AND ENDING FRAME REFERENCE:
+
 {previous_scene}
 
-CONTINUITY REQUIREMENTS:
+PREVIOUS SCENE CONTINUITY:
 
-- Begin from the exact final frame of the previous scene.
-- Maintain the established screen geography.
-- Preserve character positions, body direction and movement continuity.
-- Preserve costumes, weapons, accessories, injuries and carried objects.
-- Continue the action naturally from the previous final moment.
-- Do not repeat the previous scene's events.
-- Advance the story meaningfully.
-- Change location only when the story naturally requires it.
-- Do not create an unexplained time jump.
-- Make the transition physically and visually believable.
+Continue naturally from the exact final visual moment
+of the previous scene whenever the story requires it.
+
+Maintain:
+
+- Correct character identity and appearance.
+- Relevant character positions and screen geography.
+- Body direction and movement continuity.
+- Clothing and permanent accessories.
+- Existing injuries and temporary physical conditions.
+- Relevant objects and their established condition.
+- Ongoing actions and environmental conditions.
+
+Do not repeat completed actions unnecessarily.
+
+Do not force the previous location, background
+or every previous character into the new scene.
+
+If the original story moves to another location,
+time or situation, show the appropriate new setting.
+
+Preserve natural visual continuity without
+changing the original story sequence.
+
+IMPORTANT:
+The previous scene description is a continuity reference.
+The original story remains the master source.
 """
 
     return f"""
 {movie_context}
 
-MOVIE STORY:
+==================================================
+ORIGINAL COMPLETE STORY — MASTER SOURCE
+==================================================
+
 {story}
 
-COMPLETE CHARACTER DESIGN BIBLE:
+==================================================
+COMPLETE CHARACTER & ASSET BIBLE
+==================================================
+
 {characters if characters else
-'No character bible has been generated yet. Use only established story details and do not invent conflicting character appearances.'}
+'Character and asset details must be taken only from the original story. Never invent conflicting permanent identities.'}
+
+==================================================
+PERMANENT CHARACTER & ASSET RULES
+==================================================
 
 {CHARACTER_LOCK_RULES}
 
-{continuity_section}
+==================================================
+SCENE GENERATION INSTRUCTIONS
+==================================================
 
-GENERATE SCENE {scene_number} ONLY.
+GENERATE SCENE NUMBER: {scene_number}
 
 SCENE DURATION: {scene_length}
 
 ASPECT RATIO: {aspect_ratio}
 
-ASPECT RATIO RULES:
+==================================================
+ORIGINAL STORY FIDELITY — ABSOLUTE PRIORITY
+==================================================
 
-- Generate specifically for {aspect_ratio}.
-- If 16:9, use horizontal widescreen composition.
-- If 9:16, use vertical portrait composition.
-- Compose character positions, action and camera framing for the selected ratio.
-- Never switch to another aspect ratio.
+Read and understand the complete original story.
 
-SCENE REQUIREMENTS:
+Identify the exact event or moment that belongs
+to Scene {scene_number}.
+
+Follow the original story's chronological sequence
+from beginning to end.
+
+Show only events that actually belong to this
+particular moment in the original story.
+
+Never invent new story events, dialogue,
+characters, creatures, locations or conflicts.
+
+Never skip important story events.
+
+Do not repeat previous events just to fill time.
+
+Do not advance beyond the events assigned
+to the current scene.
+
+Every generated scene must move the original
+story forward naturally.
+
+==================================================
+SCENE-SPECIFIC VISUAL COMPOSITION
+==================================================
+
+Design this scene according to what is actually
+happening in the original story at this moment.
+
+Show only the characters, creatures, locations,
+vehicles and objects relevant to this scene.
+
+Do not force all locked characters or assets
+to appear in every scene.
+
+Use a suitable and visually interesting composition.
+
+Vary camera angles, shot sizes, framing,
+character positioning and visual atmosphere
+when appropriate.
+
+Avoid repetitive backgrounds, poses and shots.
+
+Do not create unnecessary location changes.
+
+==================================================
+ASPECT RATIO ENFORCEMENT
+==================================================
+
+Generate specifically for {aspect_ratio}.
+
+If 16:9:
+Use cinematic horizontal widescreen composition.
+
+If 9:16:
+Use cinematic vertical portrait composition.
+
+Compose character placement, action,
+camera movement and framing for the selected ratio.
+
+Never switch aspect ratios.
+
+==================================================
+PROFESSIONAL CINEMATIC SCENE REQUIREMENTS
+==================================================
+
+Include:
 
 1. Scene number and cinematic title.
-2. Exact location and atmosphere.
-3. Relevant locked character appearances.
-4. Exact character positions and screen geography.
-5. Body direction and gaze direction.
-6. Camera position, angle and lens perspective.
-7. Camera movement.
-8. Second-by-second action progression.
-9. Realistic physical movements and reactions.
-10. Natural dialogue only when important.
-11. Environmental details and sound atmosphere when useful.
-12. Exact final frame for continuity.
+2. Exact story-relevant location.
+3. Appropriate environment and atmosphere.
+4. Only relevant characters and assets.
+5. Complete applicable locked character descriptions.
+6. Exact character positions and screen geography.
+7. Body direction and gaze direction.
+8. Camera position, angle and perspective.
+9. Appropriate cinematic camera movement.
+10. Natural second-by-second action progression.
+11. Realistic body movements and physical reactions.
+12. Natural dialogue only when required by the story.
+13. Relevant environmental sounds and sound effects.
+14. Exact final frame description.
 
-CAMERA AND MOVEMENT RULES:
+==================================================
+CAMERA & PHYSICAL REALISM
+==================================================
 
-- Use cinematic camera angles appropriate to the action.
-- Specify whether the camera is front-facing, side-facing,
-  three-quarter, overhead, low-angle or over-the-shoulder.
-- Explain the camera's physical position.
-- Characters must focus on the action, other characters or threats,
-  not randomly stare into the camera.
-- Avoid repetitive camera angles.
-- Keep movement physically believable.
-- Avoid unnatural floating, sliding, teleporting or duplicated movements.
+Use camera angles appropriate to the actual scene.
 
-FINAL FRAME:
-Describe the exact final positions, body directions, expressions,
-environment and camera framing.
+Clearly describe the physical camera position
+and the direction in which it is filming.
 
-The final frame must be suitable for the next scene.
+Characters must look towards relevant people,
+objects, actions or threats.
 
-Return only the complete professional cinematic video scene prompt.
+Avoid unnecessary eye contact with the camera.
+
+All movements must follow realistic physical
+positioning, weight, balance and momentum.
+
+Never generate:
+
+- Floating or sliding characters.
+- Teleportation.
+- Duplicated characters.
+- Impossible body movements.
+- Unexplained object movement.
+- Random camera changes.
+
+==================================================
+DIALOGUE LANGUAGE
+==================================================
+
+Follow the selected dialogue language
+from the movie settings.
+
+Dialogue must be natural, relevant and consistent
+with the original story.
+
+Do not add unnecessary conversations.
+
+Do not invent dialogue that changes story events.
+
+==================================================
+PREVIOUS SCENE CONTINUITY
+==================================================
+
+{continuity_section}
+
+==================================================
+EXACT FINAL FRAME
+==================================================
+
+Describe the final visual moment of this scene.
+
+Specify:
+
+- Visible characters and their exact positions.
+- Body direction and physical condition.
+- Relevant objects and their positions.
+- Environment and lighting.
+- Camera position and framing.
+- Ongoing action, if any.
+
+The final frame must provide a clear visual
+reference for the next scene.
+
+Do not force a cliffhanger or new event
+unless the original story requires it.
+
+==================================================
+FINAL QUALITY CHECK
+==================================================
+
+Before returning the scene, verify:
+
+- Original story sequence is correct.
+- No original event has been changed.
+- No unnecessary character or asset is included.
+- All visible recurring characters remain consistent.
+- Scene composition is appropriate and not repetitive.
+- Physical actions are believable.
+- Previous-scene continuity is respected.
+- The scene does not go beyond its story moment.
+- The final frame is clearly described.
+
+Return ONLY the complete professional cinematic
+video scene prompt.
+
 Do not add explanations outside the scene.
 """
-
+    
 # ================= HEADER =================
 
 st.markdown("""
