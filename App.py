@@ -1182,45 +1182,27 @@ if story.strip():
     )
     
 
-# ================= MOVIE IDEAS GENERATOR =================
 
-title = st.text_area(
-    "Title / Master Prompt",
-    placeholder="Enter a movie title or any Master Prompt / category here...",
-    key="movie_ideas_master_prompt",
-    height=100
-)
+# ================= STORY INPUT VALIDATION =================
 
-if "movie_ideas" not in st.session_state:
-    st.session_state.movie_ideas = []
+# The complete story is entered in the main story text box.
+# No separate Movie Ideas or Master Prompt is required.
 
-if "selected_movie_idea" not in st.session_state:
-    st.session_state.selected_movie_idea = ""
+if "complete_movie_story" not in st.session_state:
+    st.session_state.complete_movie_story = ""
 
+if "story_submitted" not in st.session_state:
+    st.session_state.story_submitted = False
 
-def parse_movie_ideas(result):
+if "story_analyzed" not in st.session_state:
+    st.session_state.story_analyzed = False
 
-    parsed_ideas = []
+if "story_analysis" not in st.session_state:
+    st.session_state.story_analysis = ""
 
-    for line in result.splitlines():
+if "character_bible_locked" not in st.session_state:
+    st.session_state.character_bible_locked = False
 
-        line = line.strip()
-
-        if not line:
-            continue
-
-        match = re.match(
-            r"^\s*\d+\s*[.\)\-:]\s*(.+)$",
-            line
-        )
-
-        if match:
-            idea = match.group(1).strip()
-
-            if idea:
-                parsed_ideas.append(idea)
-
-    return parsed_ideas[:20]
 
 
 # ================= GENERATE FIRST 20 IDEAS =================
