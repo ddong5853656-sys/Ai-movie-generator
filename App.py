@@ -1120,36 +1120,40 @@ Transform Your Story Into Professional Cinematic Scenes
 """, unsafe_allow_html=True)
 
 
+
 # ================= SIDEBAR =================
 
 with st.sidebar:
 
-    st.markdown("## ⚙️ AI SETTINGS")
-    st.info("AI Model: Gemini 3.5 Flash-Lite")
+    st.markdown("## ⚙️ AI STUDIO")
+
+    st.info("AI Model: Gemini Flash-Lite")
 
     st.divider()
 
-    st.markdown("### 🎥 Movie Settings")
+    st.markdown("### 🎬 Generation System")
 
-    lock = st.checkbox(
-        "Character Consistency Lock",
-        value=True
-    )
+    st.success("Character Consistency: Always ON")
+    st.success("Original Story Fidelity: Always ON")
+    st.success("Scene Variation: Always ON")
+    st.success("Asset Consistency: Always ON")
+    st.success("Cinematic Realism: Always ON")
 
-    realistic = st.checkbox(
-        "Hollywood Photorealism",
-        value=True
-    )
+    st.divider()
 
-    dialogue = st.checkbox(
-        "Sparse Natural Dialogue",
-        value=True
+    st.markdown("### 🔒 Permanent AI Rules")
+
+    st.caption(
+        "The original story is the master source. "
+        "Characters remain consistent, while every scene "
+        "uses its own story-appropriate visuals."
     )
 
     st.divider()
 
     st.caption("AI MOVIE STUDIO")
     st.caption("Powered by Google Gemini")
+    
 
 # ================= MOVIE TITLE =================
 
