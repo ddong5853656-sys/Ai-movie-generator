@@ -1285,145 +1285,266 @@ st.caption(
 
 
 
-# ================= ASPECT RATIO =================
-
-st.markdown("### 📐 VIDEO ASPECT RATIO")
-
-aspect_ratio = st.radio(
-    "Select your video format:",
-    options=["16:9", "9:16"],
-    format_func=lambda x: (
-        "16:9 — Landscape (YouTube)"
-        if x == "16:9"
-        else "9:16 — Portrait (Shorts / TikTok)"
-    ),
-    horizontal=True,
-    key="aspect_ratio"
-)
-
-
-# ================= DIALOGUE LANGUAGE =================
-
-st.markdown("### 🎙️ DIALOGUE LANGUAGE")
-
-dialogue_language = st.radio(
-    "Select dialogue language:",
-    options=["English", "Roman Urdu"],
-    horizontal=True,
-    key="dialogue_language"
-        )
-    
-# ================= STORY IDEA =================
-
-story_idea = st.text_area(
-    "💡 Movie Story Idea",
-    placeholder="Your selected idea will appear here. You can also write your own idea...",
-    height=110,
-    key="story_idea_input"
-)
-
-
-# ================= HERO AND VILLAIN =================
-
-col1, col2 = st.columns(2)
-
-with col1:
-    hero = st.text_area(
-        "🦸 Hero / Heroine Details",
-        placeholder="Age, face, hair, clothes, abilities...",
-        height=100
-    )
-
-with col2:
-    villain = st.text_area(
-        "👹 Villain Details",
-        placeholder="Appearance, powers, motivation...",
-        height=100
-    )
-
-extra = st.text_area(
-    "📝 Additional Instructions",
-    placeholder="Any special requirements for your movie...",
-    height=80
-)
-
-
-# ================= CONTEXT =================
+# ================= MASTER STORY CONTEXT =================
 
 context = f"""
-MOVIE TITLE: {title}
-GENRE: {genre}
-DURATION: {duration}
-ENVIRONMENT: {environment}
-SCENE LENGTH: {scene_length}
-VISUAL STYLE: {visual_style}
-ASPECT RATIO: {aspect_ratio}
+==================================================
+AI MOVIE STUDIO — MASTER PROJECT CONTEXT
+==================================================
 
-STORY IDEA:
-{story_idea}
+ORIGINAL COMPLETE STORY:
 
-HERO:
-{hero or 'Create an original protagonist.'}
+{story}
 
-VILLAIN:
-{villain or 'Create an original antagonist.'}
+VIDEO DURATION:
+{duration}
 
-ADDITIONAL RULES:
-{extra}
+SCENE DURATION:
+{scene_length}
 
-CHARACTER LOCK:
-{lock}. Maintain exact face, age, body, hair,
-clothing, accessories and appearance.
+ASPECT RATIO:
+{aspect_ratio}
 
-VISUAL REALISM:
-{realistic}. Use realistic lighting, natural textures
-and physically believable movements.
+DIALOGUE LANGUAGE:
+{dialogue_language}
 
-DIALOGUE:
-{dialogue}. Keep dialogue purposeful and natural.
+==================================================
+AUTOMATIC STORY UNDERSTANDING
+==================================================
 
-Write prompts in professional English.
+Understand the complete original story before
+generating any characters or cinematic scenes.
+
+Automatically identify:
+
+- Original story category and genre.
+- All main and supporting characters.
+- Heroes, villains and other relevant characters.
+- Animals and creatures.
+- Locations and environments.
+- Ships, aircraft, vehicles and important objects.
+- All important story events.
+- Original chronological event sequence.
+- Beginning, development, climax and ending.
+
+Do not ask the user to manually define these elements.
+
+==================================================
+ORIGINAL STORY FIDELITY
+==================================================
+
+The user-provided story is the ONLY master source.
+
+Never invent, remove, replace or alter story events.
+
+Never introduce characters, locations, creatures
+or objects that are not required by the original story.
+
+Preserve the original event sequence and ending.
+
+==================================================
+CINEMATIC GENERATION
+==================================================
+
+Generate professional Hollywood-style cinematic
+video prompts appropriate to the actual story category.
+
+Use realistic physical movement, natural expressions,
+appropriate lighting, detailed environments and
+professional camera composition.
+
+Maintain strict character identity consistency.
+
+Allow natural scene variation.
+
+Do not force the same characters, objects,
+backgrounds or camera angles into every scene.
+
+==================================================
+DIALOGUE
+==================================================
+
+Selected dialogue language: {dialogue_language}
+
+Write character dialogue in the selected language.
+
+Keep all scene descriptions, camera directions,
+visual instructions and technical prompts in
+professional English.
+
+Use dialogue only when appropriate to the original story.
+
+==================================================
+SCENE CONTINUITY
+==================================================
+
+Every scene must follow the previous story events.
+
+Use the previous scene's actual ending frame
+as the next scene's visual reference whenever available.
+
+Maintain relevant character positions, identities,
+physical conditions and ongoing actions.
+
+Change locations and visual compositions naturally
+when required by the original story.
+
+==================================================
+FINAL RULE
+==================================================
+
+Generate only what the original story requires.
+
+Maintain character consistency, scene variation,
+natural continuity and complete story fidelity.
 """
 
-# ================= STORY GENERATOR =================
+
+# ================= CHARACTER & ASSET BIBLE GENERATOR =================
 
 st.divider()
 
-st.markdown("## 📖 02 — STORY GENERATOR")
+st.markdown("## 🧬 03 — CHARACTER & ASSET BIBLE")
 
-if st.button("✨ GENERATE COMPLETE MOVIE STORY", key="story_btn"):
+st.write(
+    "AI will analyze your complete original story and identify "
+    "all characters, locations, animals, vehicles, ships and "
+    "important objects. Their permanent visual identities "
+    "will be locked for the entire movie."
+)
 
-  movie_title = st.session_state.get("movie_title_input", "").strip()
+if st.button(
+    "🔒 GENERATE CHARACTER & ASSET BIBLE",
+    key="character_bible_btn",
+    use_container_width=True
+):
 
-elif not story_idea.strip():  
-    st.warning("Please select a movie idea or write your own story idea.")  
+    if not story.strip():
 
-else:  
+        st.warning("Please paste your complete story first.")
 
-    with st.spinner("Analyzing category and creating your complete content..."):  
+    else:
 
-        dialogue_instruction = (  
-            "Write all character dialogues in English."  
-            if st.session_state.get("dialogue_language", "English") == "English"  
-            else "Write all character dialogues in Roman Urdu using English letters only. Do not use Urdu script. Keep all narration, descriptions, headings and action descriptions in professional English."  
-        )  
+        with st.spinner(
+            "Analyzing your story and locking all characters and assets..."
+        ):
 
-        prompt = context + """
+            bible_prompt = f"""
+{context}
 
+TASK:
+Analyze the COMPLETE ORIGINAL STORY and create
+a comprehensive CHARACTER & ASSET BIBLE.
+
+IDENTIFY ALL RELEVANT ELEMENTS:
+
+1. Main and supporting characters.
+2. Heroes and villains.
+3. Animals and creatures.
+4. Ships, boats and aircraft.
+5. Vehicles and important equipment.
+6. Important recurring objects.
+7. Locations and environments.
+
+FOR EACH CHARACTER:
+Describe all identifiable permanent visual details,
+including face, age, skin, eyes, hair, body,
+clothing, footwear and accessories.
+
+FOR EACH ASSET:
+Describe its appearance, design, colors,
+materials, dimensions where established,
+and distinctive identifying features.
+
+IMPORTANT RULES:
+
+- Follow only the original story.
+- Never invent unnecessary characters or assets.
+- Do not force every asset into every scene.
+- Separate permanent appearance from temporary damage.
+- Record relevant condition changes described in the story.
+- Locations must remain recognizable when revisited.
+- Do not invent unspecified details.
+- Write the complete bible in professional English.
+- Maintain strict character and asset consistency.
+
+Return a complete, organized Character & Asset Bible.
+"""
+
+            result = generate(bible_prompt)
+
+            if result:
+
+                st.session_state.characters = result
+                st.session_state.character_bible_locked = True
+                st.session_state.story_analyzed = True
+
+                # Reset scene generation for the new bible
+                st.session_state.scenes = []
+                st.session_state.scene_number = 0
+
+                st.success(
+                    "Character & Asset Bible generated successfully!"
+                )
+
+                st.rerun()
+
+            else:
+
+                st.error(
+                    "Character & Asset Bible generation failed. Please try again."
+                )
+
+
+# DISPLAY CHARACTER & ASSET BIBLE
+
+if st.session_state.characters:
+
+    with st.container(border=True):
+
+        st.markdown("### 🔒 LOCKED CHARACTER & ASSET BIBLE")
+
+        st.code(
+            st.session_state.characters,
+            language=None
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD CHARACTER & ASSET BIBLE",
+            st.session_state.characters,
+            file_name="character_asset_bible.txt",
+            mime="text/plain",
+            key="download_character_asset_bible"
+        )
+        
 
 
 # ==================================================
-# CATEGORY-AWARE CONTENT GENERATION SYSTEM
+# ORIGINAL STORY CATEGORY IDENTIFICATION SYSTEM
 # ==================================================
 
-YOUR FIRST TASK:
+STORY_ANALYSIS_RULES = """
 
-Carefully analyze the ORIGINAL MASTER PROMPT,
-SELECTED IDEA, TITLE, CATEGORY and USER REQUIREMENTS.
+TASK: ORIGINAL STORY UNDERSTANDING
 
-Identify the exact category and content type.
+Carefully analyze the complete user-provided story.
 
-The user's input may belong to ANY category, including:
+Automatically identify its actual:
+
+1. Content category and genre.
+2. Content type and storytelling style.
+3. Main and supporting characters.
+4. Animals and creatures.
+5. Locations and environments.
+6. Vehicles, ships, aircraft and important objects.
+7. Chronological story events.
+8. Beginning, middle, climax and ending.
+
+CATEGORY IDENTIFICATION:
+
+The story may belong to any category.
+
+Examples include:
 
 - Horror
 - Action
@@ -1440,33 +1561,46 @@ The user's input may belong to ANY category, including:
 - Education
 - Science
 - Technology
-- Artificial Intelligence
-- Gaming
-- Business
-- Motivation
 - Animals and Wildlife
 - Nature
 - Travel
-- News and Current Affairs
-- Health and Fitness
-- Lifestyle
-- Entertainment
-- Or ANY other category.
+- Gaming
+- Business
+- Any other category.
+
+These examples are not restrictions.
+
+IMPORTANT RULES:
+
+- Identify the category from the actual story.
+- Never force the story into an unrelated genre.
+- Do not change the original subject.
+- Do not invent additional story events.
+- Do not assume every story needs a villain.
+- Do not assume every story needs a hero.
+- Preserve the original chronological sequence.
+- Follow the user's complete story from beginning to end.
+
+The original user-provided story is the
+absolute master source for all generation.
+
+Return analysis based only on the supplied story.
+
+"""
+
+# ==================================================
+# CATEGORY-SPECIFIC STORY UNDERSTANDING RULES
+# ==================================================
+
+CATEGORY_SPECIFIC_RULES = """
+
+TASK:
+Understand and process the user's ORIGINAL COMPLETE STORY
+according to its actual category and content type.
 
 IMPORTANT:
-
-These are examples only.
-Do not restrict the user's input to this list.
-
-You MUST identify the actual category from the user's
-Master Prompt and selected idea.
-
-Do not automatically assume that every project is a
-fictional movie or Hollywood story.
-
-# ==================================================
-# CATEGORY-SPECIFIC CONTENT RULES
-# ==================================================
+Do not generate a new story or rewrite the user's story.
+The original story is the master source for all scene generation.
 
 1. FICTIONAL STORY CATEGORIES:
 
@@ -1474,231 +1608,307 @@ For Horror, Action, Adventure, Fantasy, Romance,
 Thriller, Mystery, Comedy, Drama, Sci-Fi and similar
 fictional categories:
 
-Create a complete original cinematic story.
-
-Include:
-- Powerful opening hook.
-- Main characters and motivations.
-- Central conflict.
-- Suspense and engaging developments.
-- Original plot twists where appropriate.
-- Emotional moments where appropriate.
-- Interesting and logically connected locations.
-- Major climax.
-- Satisfying ending.
-
-Maintain strong character and story continuity.
+- Follow the exact original plot.
+- Preserve all original characters and motivations.
+- Maintain the original conflicts and developments.
+- Follow the exact chronological sequence of events.
+- Preserve suspense, emotional moments and plot twists.
+- Use story-appropriate locations and environments.
+- Do not add new villains, heroes or characters.
+- Do not invent additional events.
+- Preserve the original climax and ending.
 
 2. DOCUMENTARY AND HISTORY:
 
-Create a complete documentary-style script.
-
-Include:
-- Powerful factual opening hook.
-- Historical or documentary context.
-- Logical chronological or subject-based structure.
-- Important events and details.
-- Engaging narration.
-- Strong conclusion.
-
-Do not invent historical facts or present fiction
-as real information.
+- Follow the original documentary or historical subject.
+- Preserve the supplied facts and information.
+- Maintain the appropriate chronological or subject-based order.
+- Use realistic and relevant environments.
+- Do not invent historical events or factual claims.
+- Do not turn documentary content into fictional storytelling.
 
 3. EDUCATION AND SCIENCE:
 
-Create a complete educational script.
-
-Include:
-- Engaging introduction.
-- Clear explanation of the subject.
-- Step-by-step learning structure.
-- Relevant examples.
-- Important facts and concepts.
-- Strong educational conclusion.
-
-Use accurate and understandable explanations.
+- Preserve the original educational subject.
+- Present concepts in a clear and understandable sequence.
+- Use relevant visual demonstrations and examples.
+- Maintain scientific and factual accuracy.
+- Do not add unrelated fictional events or characters.
 
 4. GAMING:
 
-Create a complete gaming video script based on
-the actual game or gaming concept.
-
-Include:
-- Engaging gaming introduction.
-- Gameplay-related structure.
-- Challenges, objectives or progression.
-- Interesting developments.
-- Appropriate commentary.
-- Strong ending.
-
-Do not turn gaming content into an unrelated movie.
+- Follow the actual game, gameplay concept and events
+  described in the original content.
+- Preserve game-related characters, environments,
+  objectives and progression.
+- Use appropriate gameplay-style visual presentation.
+- Do not convert gaming content into an unrelated movie.
 
 5. TECHNOLOGY AND AI:
 
-Create a complete technology or AI video script.
-
-Include:
-- Powerful introduction.
-- Explain the topic clearly.
-- Important features and developments.
-- Practical examples.
-- Benefits and limitations where relevant.
-- Engaging conclusion.
+- Follow the exact technology or AI topic.
+- Represent devices, systems and processes appropriately.
+- Use relevant realistic or explanatory visuals.
+- Preserve technical accuracy.
+- Do not invent features or developments.
 
 6. BUSINESS AND MOTIVATION:
 
-Create a complete professional script matching
-the user's exact topic.
-
-Include:
-- Strong opening.
-- Relevant information and explanation.
-- Practical examples.
-- Logical progression.
-- Useful takeaways.
-- Strong conclusion.
+- Follow the exact business or motivational subject.
+- Use relevant professional environments and visuals.
+- Preserve the original message and important information.
+- Maintain a logical presentation.
+- Do not introduce unrelated fictional story elements.
 
 7. ALL OTHER CATEGORIES:
 
-Create content in the exact format, style and structure
-that naturally belongs to the user's category.
+- Identify the actual category automatically.
+- Use the visual presentation and structure appropriate
+  to that category.
+- Preserve the original subject and intended meaning.
+- Never force an unrelated cinematic movie structure.
 
-Never force an unrelated movie-story structure
-onto a different category.
+UNIVERSAL RULE:
 
-# ==================================================
-# VIDEO FORMAT AND DURATION
-# ==================================================
+The user's original content always has priority.
 
-Follow the user's selected video format and duration
-from the original context.
+Automatically adapt visual direction, camera language,
+locations, environments and scene composition to the
+identified category.
 
-If LONG VIDEO is selected:
-Create a complete, detailed script suitable for
-the selected duration in minutes.
-
-If SHORT VIDEO is selected:
-Create a concise, engaging script suitable for
-the selected short-video duration.
-
-Respect the selected duration carefully.
-
-Do not ignore the user's selected duration.
-Do not generate individual scenes yet.
-
-# ==================================================
-# TITLE AND IDEA ACCURACY
-# ==================================================
-
-Follow the original title, Master Prompt and selected
-idea carefully.
-
-Do not change the subject or category.
-
-Do not replace the selected idea with a different concept.
-
-Do not introduce unrelated characters, topics,
-events or information.
-
-Make the content original, professional, engaging
-and suitable for the intended audience.
-
-"seo_step": st.session_state.seo_step,
-# ==================================================
-# DIALOGUE LANGUAGE
-# ==================================================
-
-For fictional content containing character dialogues:
-
-""" + dialogue_instruction + """
-
-For documentary, educational, gaming, technology
-and other non-fiction scripts, write narration and
-spoken commentary in professional English unless
-the user explicitly requests another language.
-
-# ==================================================
-# FINAL INSTRUCTION
-# ==================================================
-
-
-Generate the COMPLETE content according to the
-identified category, selected video format,
-selected duration, title and Master Prompt.
-
-Do not generate individual scenes yet.
-
-Return the complete content only.
+Never change the original subject, meaning, events,
+sequence or ending.
 """
 
-    result = generate(prompt)
 
-    if result:
+# ==================================================
+# VIDEO FORMAT AND DURATION RULES
+# ==================================================
 
-        st.session_state.story = result
-        st.session_state.characters = ""
-        st.session_state.scenes = []
-        st.session_state.scene_number = 0
-        st.session_state.movie_context = context
-        st.session_state.movie_title = title
+VIDEO_FORMAT_RULES = """
 
-        # RESET SEO DATA FOR NEW STORY
-        st.session_state.seo_started = False
-        st.session_state.seo_step = 0
-        st.session_state.seo_title = ""
-        st.session_state.seo_description = ""
-        st.session_state.seo_hashtags = ""
-        st.session_state.seo_tags = ""
+VIDEO DURATION AND SCENE PLANNING:
 
-        project_data = {
-            "story": st.session_state.story,
-            "characters": st.session_state.characters,
-            "scenes": st.session_state.scenes,
-            "scene_number": st.session_state.scene_number,
-            "movie_context": st.session_state.movie_context,
-            "movie_title": st.session_state.movie_title,
-            "aspect_ratio": st.session_state.aspect_ratio,
-            "dialogue_language": st.session_state.get(
-                "dialogue_language", "English"
-            ),
-            "seo_started": st.session_state.seo_started,
-            "seo_step": st.session_state.seo_step,
-            "seo_title": st.session_state.seo_title,
-            "seo_description": st.session_state.seo_description,
-            "seo_hashtags": st.session_state.seo_hashtags,
-            "seo_tags": st.session_state.seo_tags
+Follow the user's selected video duration,
+scene duration and aspect ratio.
+
+TOTAL VIDEO DURATION:
+{duration}
+
+INDIVIDUAL SCENE DURATION:
+{scene_length}
+
+ASPECT RATIO:
+{aspect_ratio}
+
+IMPORTANT RULES:
+
+1. Respect the selected total video duration.
+
+2. Calculate the approximate number of scenes
+   using the selected scene duration.
+
+3. Plan the complete original story across
+   the available video duration.
+
+4. Preserve every important original story event
+   in its correct chronological position.
+
+5. Do not invent events just to fill extra duration.
+
+6. Do not remove important story events simply
+   to shorten the video.
+
+7. Give every scene enough time for its actual
+   actions, dialogue and visual storytelling.
+
+8. Generate only ONE scene per user click.
+
+9. Never generate the entire scene sequence at once.
+
+10. Every generated scene must follow the original
+    story and the established Character & Asset Bible.
+
+11. Respect the selected aspect ratio in every scene.
+
+12. The final generated scene must preserve
+    the original story ending.
+
+13. Do not generate a new story or rewrite
+    the original user-provided story.
+
+FINAL RULE:
+
+The original story controls WHAT happens.
+The selected video duration controls HOW MUCH
+screen time is available.
+The scene duration controls HOW LONG each
+individual generated scene lasts.
+
+Never sacrifice story accuracy for duration.
+"""
+
+# ==================================================
+# ORIGINAL STORY ACCURACY
+# ==================================================
+
+ORIGINAL_STORY_ACCURACY_RULES = """
+STRICT ORIGINAL STORY ACCURACY:
+
+Use the complete story provided by the user as the
+only source for generating the movie content.
+
+Do not change the original subject, category,
+concept, storyline or intended meaning.
+
+Do not replace the original story with a different
+concept or interpretation.
+
+Do not introduce unrelated characters, locations,
+animals, creatures, vehicles, objects, events or topics.
+
+Do not remove, skip, rearrange or alter important
+events from the original story.
+
+Maintain the original chronological sequence,
+including the original climax and ending.
+
+Make the cinematic presentation professional,
+original, engaging and suitable for the intended audience.
+
+Visual creativity is allowed only when it does not
+change the original story or its events.
+"""
+
+# ==================================================
+# DIALOGUE AND SPOKEN LANGUAGE RULES
+# ==================================================
+
+DIALOGUE_LANGUAGE_RULES = f"""
+
+SELECTED DIALOGUE LANGUAGE:
+{dialogue_language}
+
+STRICT LANGUAGE RULES:
+
+1. Follow the user's selected dialogue language.
+
+2. If English is selected:
+   - All character dialogues must be in natural English.
+   - Spoken narration must be in English.
+
+3. If Roman Urdu is selected:
+   - All character dialogues must be in Roman Urdu.
+   - Use English letters only.
+   - Never use Urdu script.
+   - Spoken narration must also follow Roman Urdu.
+
+4. Keep all visual descriptions, camera directions,
+   scene instructions and technical video prompts
+   in professional English.
+
+5. Do not randomly switch between languages.
+
+6. Maintain natural, realistic and purposeful dialogue.
+
+7. Do not add unnecessary dialogue where the
+   original story does not require it.
+
+8. Preserve the original meaning of every dialogue.
+
+"""
+
+
+# ==================================================
+# SAVE USER'S COMPLETE STORY & RESET MOVIE DATA
+# ==================================================
+
+complete_movie_story = st.session_state.get(
+    "complete_movie_story", ""
+).strip()
+
+if complete_movie_story:
+
+    # Store the original user-provided story
+    st.session_state.story = complete_movie_story
+
+    # Reset Character & Asset Bible and scenes
+    st.session_state.characters = ""
+    st.session_state.scenes = []
+    st.session_state.scene_number = 0
+
+    # Save movie context for scene generation
+    st.session_state.movie_context = context
+
+    # New workflow does not require a separately generated title
+    st.session_state.movie_title = st.session_state.get(
+        "movie_title", ""
+    )
+
+    # Mark story as submitted, not yet analyzed
+    st.session_state.story_submitted = True
+    st.session_state.story_analyzed = False
+    st.session_state.character_bible_locked = False
+
+    # RESET SEO DATA FOR NEW PROJECT
+    st.session_state.seo_started = False
+    st.session_state.seo_step = 0
+    st.session_state.seo_title = ""
+    st.session_state.seo_description = ""
+    st.session_state.seo_hashtags = ""
+    st.session_state.seo_tags = ""
+
+    # Prepare project data
+    # Existing Cloudflare project structure is preserved
+    project_data = {
+        "story": st.session_state.story,
+        "characters": st.session_state.characters,
+        "scenes": st.session_state.scenes,
+        "scene_number": st.session_state.scene_number,
+        "movie_context": st.session_state.movie_context,
+        "movie_title": st.session_state.movie_title,
+        "aspect_ratio": st.session_state.get(
+            "aspect_ratio", "16:9"
+        ),
+        "dialogue_language": st.session_state.get(
+            "dialogue_language", "English"
+        ),
+        "seo_started": st.session_state.seo_started,
+        "seo_step": st.session_state.seo_step,
+        "seo_title": st.session_state.seo_title,
+        "seo_description": st.session_state.seo_description,
+        "seo_hashtags": st.session_state.seo_hashtags,
+        "seo_tags": st.session_state.seo_tags
+    }
+
+    # SAVE TO CLOUDFLARE D1
+    save_result = storage_request(
+        method="POST",
+        data={
+            "project_data": project_data,
+            "email": st.user.email
         }
+    )
 
-        save_result = storage_request(
-            method="POST",
-            data={
-                "project_data": project_data,
-                "email": st.user.email
-            }
+    if not save_result.get("success"):
+        st.error(
+            "Cloudflare save failed: "
+            + str(save_result.get("error", save_result))
         )
 
-        if not save_result.get("success"):
-            st.error(
-                "Cloudflare save failed: "
-                + str(save_result.get("error", save_result))
-            )
+else:
+    st.warning("Please paste your complete movie story first.")
+    
 
-        st.rerun()
-
-    else:
-        st.error("Story generation failed. Please try again.")
-        
-
-                  
 # ==================================================
-# DISPLAY GENERATED MOVIE STORY
+# DISPLAY ORIGINAL USER STORY
 # ==================================================
 
 if st.session_state.story:
 
     with st.container(border=True):
 
-        st.markdown("### 📖 COMPLETE MOVIE STORY")
+        st.markdown("### 📖 YOUR ORIGINAL COMPLETE STORY")
 
         st.code(
             st.session_state.story,
@@ -1706,56 +1916,191 @@ if st.session_state.story:
         )
 
         st.download_button(
-            "⬇️ DOWNLOAD COMPLETE MOVIE STORY",
+            "⬇️ DOWNLOAD ORIGINAL STORY",
             st.session_state.story,
-            file_name="complete_movie_story.txt",
+            file_name="original_movie_story.txt",
             mime="text/plain",
-            key="download_complete_movie_story"
+            key="download_original_movie_story"
         )
+        
 
-            
-# ================= CHARACTER BIBLE =================
-
+# ================= CHARACTER & ASSET BIBLE =================
 
 st.divider()
 
-st.markdown("## 👥 03 — CHARACTER DESIGN STUDIO")
+st.markdown("## 🧬 03 — CHARACTER & ASSET BIBLE")
 
-if st.button("🎨 GENERATE CHARACTER BIBLE", key="character_btn"):
+st.write(
+    "AI will automatically identify every important character "
+    "and asset from your original story and lock their visual identity."
+)
 
-    if not st.session_state.story:
-        st.warning("Generate the complete content first.")
+if st.button(
+    "🔒 GENERATE CHARACTER & ASSET BIBLE",
+    key="character_btn",
+    use_container_width=True
+):
+
+    if not st.session_state.story.strip():
+
+        st.warning("Please paste your complete story first.")
 
     else:
 
-        with st.spinner("Analyzing category and designing character profiles..."):
+        with st.spinner(
+            "Analyzing the complete story and locking all visual identities..."
+        ):
 
-            prompt = st.session_state.movie_context + f"""
+            bible_prompt = f"""
+{st.session_state.movie_context}
 
+{STORY_ANALYSIS_RULES}
+
+{CATEGORY_SPECIFIC_RULES}
+
+{ORIGINAL_STORY_ACCURACY_RULES}
+
+TASK: CREATE COMPLETE CHARACTER & ASSET BIBLE.
+
+Analyze the entire original story from beginning to end.
+
+IDENTIFY AND LOCK:
+
+1. Every main and supporting character.
+2. Heroes, villains and other relevant people.
+3. Animals and creatures.
+4. Ships, boats and aircraft.
+5. Vehicles and transportation.
+6. Buildings and important structures.
+7. Important objects, weapons and equipment.
+8. Locations and environments.
+
+CHARACTER IDENTITY LOCK:
+
+For every character, document all permanent
+visual identifying details established by the story.
+
+ASSET IDENTITY LOCK:
+
+For every important asset, document its original
+appearance, structure, colors, materials and design.
+
+CONDITION CONTINUITY:
+
+Record story-established physical changes separately.
+
+Examples:
+- Ship damage must remain consistent after damage.
+- Character injuries must persist until the story
+  establishes recovery.
+- Wet, dirty, snowy or damaged clothing must follow
+  the chronological story events.
+
+LOCATION CONTINUITY:
+
+Keep recurring locations visually recognizable,
+but do not force the same environment into unrelated scenes.
+
+STRICT RULES:
+
+- Follow only the original story.
+- Do not invent unnecessary characters or assets.
+- Do not omit important recurring assets.
+- Do not force every asset into every scene.
+- Never change established permanent identities.
+- Do not invent unspecified identifying details.
+
+Return a complete, organized professional
+CHARACTER & ASSET BIBLE in English.
+"""
+
+            result = generate(bible_prompt)
+
+            if result:
+
+                st.session_state.characters = result
+                st.session_state.character_bible_locked = True
+                st.session_state.story_analyzed = True
+
+                st.session_state.scenes = []
+                st.session_state.scene_number = 0
+
+                st.success(
+                    "Character & Asset Bible successfully locked!"
+                )
+
+                st.rerun()
+
+            else:
+
+                st.error(
+                    "Character & Asset Bible generation failed."
+                )
+
+
+# DISPLAY LOCKED BIBLE
+
+if st.session_state.characters:
+
+    with st.container(border=True):
+
+        st.markdown("### 🔒 LOCKED CHARACTER & ASSET BIBLE")
+
+        st.code(
+            st.session_state.characters,
+            language=None
+        )
+
+        st.download_button(
+            "⬇️ DOWNLOAD CHARACTER & ASSET BIBLE",
+            st.session_state.characters,
+            file_name="character_asset_bible.txt",
+            mime="text/plain",
+            key="download_character_asset_bible"
+        )
+        
+            
 # ==================================================
-# CATEGORY-AWARE CHARACTER DESIGN SYSTEM
+# CATEGORY-AWARE CHARACTER & ASSET ANALYSIS SYSTEM
 # ==================================================
 
 PROJECT TITLE:
 {st.session_state.movie_title}
 
-ORIGINAL MASTER PROMPT AND SELECTED IDEA:
-{st.session_state.movie_context}
-
-COMPLETE GENERATED STORY / SCRIPT:
+ORIGINAL COMPLETE STORY:
 {st.session_state.story}
 
 YOUR FIRST TASK:
 
-Analyze the original Master Prompt, selected idea
-and complete generated content.
+Carefully analyze the complete original story from beginning
+to end.
 
-Identify the exact category and determine whether
-this project actually requires fictional characters,
-real people, presenters, experts, game characters,
-animals or creatures.
+Identify the exact content category and determine what type
+of characters and assets are actually required by the story.
 
 Do not automatically assume this is a fictional movie.
+
+The project may contain:
+
+- Fictional human characters
+- Real historical or public figures
+- Presenters, narrators or experts
+- Animals and wildlife
+- Fantasy or mythical creatures
+- Game characters
+- Ships, boats and submarines
+- Aircraft and helicopters
+- Cars, trucks and other vehicles
+- Buildings and structures
+- Important objects and story-related assets
+
+Identify only the characters and assets that genuinely
+exist in or are required by the original story.
+
+Do not invent characters, creatures, locations, vehicles,
+objects or other assets.
+
+The original story is the only source of truth.
 
 # ==================================================
 # CATEGORY-SPECIFIC CHARACTER RULES
