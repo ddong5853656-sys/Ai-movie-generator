@@ -1155,15 +1155,32 @@ with st.sidebar:
     st.caption("Powered by Google Gemini")
     
 
-# ================= MOVIE TITLE =================
+# ================= COMPLETE STORY INPUT =================
 
-st.markdown("## 🎞️ 01 — START YOUR MOVIE")
+st.markdown("## 🎬 01 — YOUR COMPLETE STORY")
 
-title = st.text_input(
-    "🎬 Enter Your Movie Story Title",
-    key="movie_title_input",
-    placeholder="Example: THE LAST DRAGON"
+st.markdown(
+    "Paste your complete original story below. "
+    "AI will understand the story and follow it "
+    "from beginning to end."
 )
+
+story = st.text_area(
+    "📖 Paste Your Story",
+    key="complete_movie_story",
+    height=300,
+    placeholder=(
+        "Paste your complete movie story here...\n\n"
+        "Include all events, characters, locations "
+        "and the original ending."
+    )
+)
+
+if story.strip():
+    st.caption(
+        f"Story received: {len(story.split())} words"
+    )
+    
 
 # ================= MOVIE IDEAS GENERATOR =================
 
