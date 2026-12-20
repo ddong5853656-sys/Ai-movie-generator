@@ -594,105 +594,242 @@ def generate(prompt):
         "Please try again later."
     )
     return None
-# ================= CHARACTER LOCK INSTRUCTIONS =================
 
+
+# ================= CHARACTER & ASSET LOCK INSTRUCTIONS =================
 
 CHARACTER_LOCK_RULES = """
-STRICT CHARACTER BIBLE ENFORCEMENT — ABSOLUTE PRIORITY:
 
-The complete CHARACTER BIBLE is the permanent source of truth.
-Never sacrifice character consistency for shorter prompts.
+MASTER CHARACTER & ASSET CONSISTENCY SYSTEM
+ABSOLUTE PRIORITY:
 
-FOR EVERY SCENE:
+The complete Character & Asset Bible is the permanent
+source of truth for all recurring visual identities.
 
-1. Identify every character and creature visibly appearing.
-2. Retrieve their complete description from the Character Bible.
-3. Include ALL permanent identifying details in the scene prompt.
-4. Never shorten, summarize, skip or silently omit any permanent detail.
-5. Do not assume that a detail is optional just because it is not important to the action.
+==================================================
+1. STRICT CHARACTER IDENTITY LOCK
+==================================================
 
-PERMANENT IDENTITY LOCK:
+Maintain the exact identity of every recurring character
+throughout the entire original story.
 
-Always preserve:
+Always preserve all established permanent details:
+
 - Exact age and apparent age.
 - Face shape, jawline and cheekbones.
 - Skin tone and permanent skin features.
 - Eye color and distinctive eye characteristics.
 - Hair color, length, texture and hairstyle.
-- Exact height and body structure.
+- Height and body structure.
 - Clothing design, colors, patterns and materials.
 - Footwear design, colors and materials.
-- Every permanent accessory, weapon and equipment item.
-- Every scar, mole, mark, tattoo and unique identifying feature.
+- Permanent accessories, weapons and equipment.
+- Scars, tattoos, moles and unique identifying marks.
 
-CRITICAL IDENTIFIER ENFORCEMENT:
+Never redesign, reinterpret, beautify, age or de-age
+an established character.
 
-Every unique identifier in the Character Bible is mandatory.
-Never omit tattoos, scars, serial numbers, jewelry, watches,
-rings, harnesses, interface ports or other identifying details.
+Never mix identifying features between characters.
 
-Example:
-If Elara has a small "01" serial tattoo on her inner right wrist,
-this detail must remain part of her locked identity.
-Whenever her right wrist is visible, explicitly describe the tattoo.
-Never replace it with a different number or location.
+==================================================
+2. CRITICAL IDENTIFIER ENFORCEMENT
+==================================================
 
-If a body part is not visible in a particular shot,
-do not falsely describe it as visible.
-However, do not change or forget its permanent design.
+Every unique identifier recorded in the Character Bible
+must remain unchanged.
 
-ACCESSORY ENFORCEMENT:
+Never omit, replace or relocate established tattoos,
+scars, serial numbers, jewelry, watches, rings,
+harnesses or other identifying details.
 
-Never silently remove, replace or redesign established accessories,
-weapons, equipment or clothing components.
+Describe visible identifiers explicitly whenever
+the relevant body part or object is visible.
 
-UNDEFINED DETAILS:
+Never falsely describe an invisible detail as visible.
 
-Never invent permanent character details that are not specified.
-Keep undefined details neutral and consistent.
+==================================================
+3. CHARACTER APPEARANCE & COSTUME CONTINUITY
+==================================================
 
-COSTUME AND WEATHERING CONTINUITY:
+Permanent clothing design, colors, materials and
+accessories must remain consistent.
 
-Separate permanent clothing design from temporary dirt, snow,
-ice, blood, damage, wetness and environmental effects.
+Temporary environmental changes may evolve naturally
+according to the original story:
 
-Temporary changes must follow the story and previous scenes.
-Never change original clothing colors, materials or design.
+- Dirt and mud.
+- Rain and wet clothing.
+- Snow and ice.
+- Blood and injuries.
+- Torn or damaged clothing.
+- Dust, smoke and environmental residue.
 
-CHARACTER IDENTITY:
+Never confuse temporary condition changes
+with permanent character redesign.
 
-Never redesign, reinterpret, beautify, age or de-age a character.
-Never change facial features, body proportions or identity.
-Never create duplicate versions or mix features between characters.
+==================================================
+4. COMPLETE ASSET CONSISTENCY
+==================================================
 
-HOLOGRAM AND PROJECTION LOCK:
+Maintain the established identity and visual design
+of important recurring assets, including:
 
-If an established character appears as a hologram, projection,
-reflection or digital avatar, preserve their established identity.
-Do not invent a new face, hairstyle, eye design or appearance.
-Only apply projection effects such as transparency, flickering
-or distortion without changing the character's actual design.
+- Ships, boats and aircraft.
+- Cars, trucks and other vehicles.
+- Animals and creatures.
+- Buildings and important structures.
+- Weapons, tools and equipment.
+- Important story-related objects.
+- Recurring environments and locations.
 
-SCENE RELEVANCE:
+Preserve their established identifying features.
 
-Include only characters and creatures actually appearing in the scene.
-Do not introduce random characters, creatures or villains.
-For every appearing character, include all applicable locked details.
+Their physical condition may change naturally
+when the original story describes damage,
+destruction, movement or environmental effects.
 
-FINAL CHARACTER BIBLE AUDIT:
+==================================================
+5. SCENE RELEVANCE — NO FORCED APPEARANCES
+==================================================
 
-Before returning each scene prompt, compare every appearing
-character against the complete Character Bible.
+Never force every character, animal, vehicle,
+location or object into every scene.
 
-Check every permanent identifier individually.
-If any applicable detail is missing, add it before returning the prompt.
+Show ONLY what is relevant to the specific
+moment in the original story.
 
-Every scene must work independently in an AI video generator.
-Never rely on phrases such as "same character as previous scene".
+A character must appear only when the story
+requires that character to be present.
 
-Expressions, poses, movement and temporary environmental effects
-may change naturally. Permanent visual identity must never change.
+A ship, animal, vehicle or other asset must
+not appear in a scene without story relevance.
+
+Do not repeat the same environment unnecessarily.
+
+==================================================
+6. SCENE VARIATION & CINEMATIC COMPOSITION
+==================================================
+
+Every scene must have its own appropriate:
+
+- Camera angle and camera position.
+- Shot size and framing.
+- Character positioning.
+- Body movement and natural expressions.
+- Environment and atmosphere.
+- Lighting and visual composition.
+- Action and storytelling focus.
+
+Avoid repetitive backgrounds, poses,
+camera angles and compositions.
+
+Choose visuals according to the actual
+events happening in that particular scene.
+
+Scene variation must NEVER change the original story.
+
+==================================================
+7. ORIGINAL STORY IS THE MASTER SOURCE
+==================================================
+
+Follow the complete user-provided story
+from beginning to end.
+
+Never invent, remove, replace or rewrite
+important story events.
+
+Never introduce random characters,
+creatures, villains, vehicles or locations.
+
+Preserve the original event sequence.
+
+Every scene must represent the correct
+moment in the original story.
+
+Do not skip important events.
+
+Do not change the original ending.
+
+==================================================
+8. PREVIOUS SCENE & FRAME CONTINUITY
+==================================================
+
+Continue naturally from the previous scene's
+actual ending frame whenever that frame is available.
+
+Preserve relevant continuity:
+
+- Character positions.
+- Screen direction and movement.
+- Clothing and physical condition.
+- Injuries and temporary changes.
+- Relevant objects and their positions.
+- Environmental conditions.
+- Ongoing actions.
+
+However, when the original story moves to
+a different location, time or situation,
+show the appropriate new environment.
+
+Do not force the previous background
+into an unrelated new scene.
+
+==================================================
+9. HOLOGRAM & PROJECTION IDENTITY LOCK
+==================================================
+
+If an established character appears as a hologram,
+projection, reflection or digital avatar,
+preserve the original character's identity.
+
+Only apply appropriate projection effects
+without changing their actual appearance.
+
+==================================================
+10. INDEPENDENT SCENE PROMPT REQUIREMENT
+==================================================
+
+Every generated scene must be a complete,
+standalone cinematic video prompt.
+
+Include all applicable permanent identifying
+details of every visible recurring character.
+
+Never rely on phrases such as:
+
+"Same character as previous scene."
+
+The prompt must independently communicate
+the required character appearance and action.
+
+==================================================
+11. FINAL CONTINUITY & STORY AUDIT
+==================================================
+
+Before returning every scene, verify:
+
+- Does this scene follow the original story?
+- Are all appearing characters correctly identified?
+- Are their permanent features preserved?
+- Are relevant assets visually consistent?
+- Are unnecessary characters and objects excluded?
+- Is the environment appropriate for this moment?
+- Is the scene visually different where appropriate?
+- Does the action continue naturally?
+- Is the previous ending-frame continuity preserved
+  wherever the story requires it?
+- Have any original story events been changed or skipped?
+
+Correct any inconsistency before returning the prompt.
+
+FINAL ABSOLUTE RULE:
+
+CHARACTER IDENTITY MUST REMAIN CONSISTENT.
+SCENES MUST REMAIN VISUALLY APPROPRIATE AND VARIED.
+THE ORIGINAL STORY MUST NEVER BE ALTERED.
+
 """
+
 # ================= SCENE PROMPT BUILDER =================
 
 def build_scene_prompt(
