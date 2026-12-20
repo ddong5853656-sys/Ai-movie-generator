@@ -2789,7 +2789,7 @@ FINAL VIDEO PROMPT:
 # SCENE DURATION AND GENERATION RULES
 # ==================================================
 
-SCENE_DURATION_RULES = """
+SCENE_DURATION_RULES = f"""
 
 SELECTED SCENE DURATION:
 {scene_length}
