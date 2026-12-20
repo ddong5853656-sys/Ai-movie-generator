@@ -2611,7 +2611,7 @@ current_scene_number = st.session_state.scene_number
 col1, col2 = st.columns(2)
 
 with col1:
-st.metric("TOTAL PLANNED SCENES", scene_count)
+st.metric("TOTAL PLANNE SCENES", scene_count)
 
 with col2:
 st.metric(
@@ -2837,59 +2837,316 @@ STRICT GENERATION RULES:
 
 """
 
+
 # ================= SCENE GENERATOR =================
 
-if st.session_state.story:
+if st.session_state.story.strip():
 
-    # ================= GENERATE FIRST SCENE =================
+    # ================= CHARACTER & ASSET BIBLE CHECK =================
 
-    if not st.session_state.scenes:
+    if not st.session_state.characters.strip():
 
-        if st.session_state.scene_number < scene_count:
+        st.warning(
+            "⚠️ Please generate the Character & Asset Bible "
+            "before generating scenes."
+        )
 
-            if st.button(
-                "🎬 GENERATE SCENE 1",
-                key="first_scene"
-            ):
+    else:
 
-                with st.spinner("Creating your complete Scene 1..."):
+        # ================= GENERATE FIRST SCENE =================
+
+        if not st.session_state.scenes:
+
+            if st.session_state.scene_number < scene_count:
+
+                if st.button(
+                    "🎬 GENERATE SCENE 1",
+                    key="first_scene"
+                ):
+
+                    with st.spinner(
+                        "Creating your first cinematic scene..."
+                    ):
+
+                        # ================= BUILD SCENE PROMPT =================
+
+                        prompt = build_scene_prompt(
+                            scene_number=1,
+                            story=st.session_state.story,
+                            characters=st.session_state.characters,
+                            movie_context=st.session_state.movie_context,
+                            scene_length=scene_length,
+                            aspect_ratio=aspect_ratio
+                        )
+
+                        # ================= CATEGORY RULES =================
+
+                        prompt += "\n\n" + category_instruction
+
+                        # ================= VISUAL CONTINUITY RULES =================
+
+                        prompt += "\n\n" + VISUAL_CONTINUITY_RULES
+
+                        # ================= SCENE DURATION RULES =================
+
+                        duration_rules = SCENE_DURATION_RULES.format(
+                            scene_length=scene_length,
+                            duration=duration,
+                            scene_count=scene_count
+                        )
+
+                        prompt += "\n\n" + duration_rules
+
+                        # ================= DIALOGUE LANGUAGE =================
+
+                        dialogue_language = st.session_state.get(
+                            "dialogue_language",
+                            "English"
+                        )
+
+                        if dialogue_language == "English":
+
+                            dialogue_instruction = (
+                                "ALL character dialogues must be in English. "
+                                "Do not use Roman Urdu or any other language "
+                                "for spoken dialogue."
+                            )
+
+                        else:
+
+                            dialogue_instruction = (
+                                "ALL character dialogues must be in Roman Urdu "
+                                "using English letters only. Never use Urdu script. "
+                                "Keep scene descriptions, camera directions, "
+                                "actions and visual details in professional English."
+                            )
+
+                        prompt += (
+                            "\n\nIMPORTANT DIALOGUE LANGUAGE:\n"
+                            + dialogue_instruction
+                        )
+
+                        # ================= ORIGINAL STORY ACCURACY =================
+
+                        prompt += """
+
+IMPORTANT ORIGINAL STORY INSTRUCTIONS:
+
+- Follow the original pasted story exactly.
+- Generate only Scene 1, starting from the actual beginning of the story.
+- Do not invent events, characters, locations or objects.
+- Do not change the story sequence.
+- Show only characters and assets relevant to this scene.
+- Maintain the established Character & Asset Bible designs.
+- Do not add unnecessary characters or background elements.
+- Create a visually appropriate composition for this specific moment.
+- Do not introduce events that belong to later scenes.
+- End the scene at a natural point that allows the next scene
+  to continue from its ending moment.
+
+OUTPUT:
+Generate one complete, professional cinematic video prompt only.
+"""
+
+                        # ================= GENERATE SCENE =================
+
+                        result = generate(prompt)
+
+                        if result:
+
+                            st.session_state.scenes = [result]
+                            st.session_state.scene_number = 1
+
+                            # ================= SAVE FIRST SCENE TO CLOUDFLARE =================
+
+                            project_data = {
+                                "story": st.session_state.story,
+                                "characters": st.session_state.characters,
+                                "scenes": st.session_state.scenes,
+                                "scene_number": st.session_state.scene_number,
+                                "movie_context": st.session_state.movie_context,
+                                "movie_title": st.session_state.movie_title,
+                                "aspect_ratio": st.session_state.aspect_ratio,
+                                "dialogue_language": st.session_state.get(
+                                    "dialogue_language",
+                                    "English"
+                                )
+                            }
+
+                            save_result = storage_request(
+                                method="POST",
+                                data={
+                                    "project_data": project_data,
+                                    "email": st.user.email
+                                }
+                            )
+
+                            if not save_result.get("success"):
+
+                                st.error(
+                                    "Cloudflare save failed: "
+                                    + str(
+                                        save_result.get(
+                                            "error",
+                                            save_result
+                                        )
+                                    )
+                                )
+
+                            st.rerun()
+
+                        else:
+
+                            st.error(
+                                "Scene 1 could not be generated. "
+                                "Please try again."
+                            )
+                            
+
+    
+# ================= GENERATE NEXT SCENE =================
+
+    elif st.session_state.scene_number < scene_count:
+
+        next_number = st.session_state.scene_number + 1
+
+        if st.button(
+            f"🎬 GENERATE NEXT SCENE {next_number}",
+            key="next_scene",
+            use_container_width=True
+        ):
+
+            if not st.session_state.characters.strip():
+
+                st.warning(
+                    "Please generate the Character & Asset Bible first."
+                )
+
+            elif not st.session_state.scenes:
+
+                st.warning(
+                    "Please generate Scene 1 first."
+                )
+
+            else:
+
+                with st.spinner(
+                    f"Analyzing story continuity and creating Scene {next_number}..."
+                ):
+
+                    # ================= PREVIOUS SCENE =================
+
+                    previous_scene = st.session_state.scenes[-1]
+
+                    # ================= BUILD NEXT SCENE PROMPT =================
 
                     prompt = build_scene_prompt(
-                        scene_number=1,
+                        scene_number=next_number,
                         story=st.session_state.story,
                         characters=st.session_state.characters,
                         movie_context=st.session_state.movie_context,
                         scene_length=scene_length,
-                        aspect_ratio=aspect_ratio
+                        aspect_ratio=aspect_ratio,
+                        previous_scene=previous_scene
                     )
 
-                    prompt += category_instruction
+                    # ================= CATEGORY RULES =================
 
-                    dialogue_instruction = (
-                        "ALL character dialogues must be in English."
-                        if st.session_state.get(
-                            "dialogue_language", "English"
-                        ) == "English"
-                        else
-                        "ALL character dialogues must be in Roman Urdu "
-                        "using English letters only. Never use Urdu script. "
-                        "Keep scene descriptions, camera directions, action "
-                        "and visual details in professional English."
+                    prompt += "\n\n" + category_instruction
+
+                    # ================= VISUAL CONTINUITY =================
+
+                    prompt += "\n\n" + VISUAL_CONTINUITY_RULES
+
+                    # ================= SCENE DURATION =================
+
+                    duration_rules = SCENE_DURATION_RULES.format(
+                        scene_length=scene_length,
+                        duration=duration,
+                        scene_count=scene_count
                     )
+
+                    prompt += "\n\n" + duration_rules
+
+                    # ================= DIALOGUE LANGUAGE =================
+
+                    dialogue_language = st.session_state.get(
+                        "dialogue_language",
+                        "English"
+                    )
+
+                    if dialogue_language == "English":
+
+                        dialogue_instruction = (
+                            "ALL character dialogues must be in English. "
+                            "Do not use Roman Urdu or Urdu script."
+                        )
+
+                    else:
+
+                        dialogue_instruction = (
+                            "ALL character dialogues must be in Roman Urdu "
+                            "using English letters only. Never use Urdu script. "
+                            "Keep all visual descriptions, actions and camera "
+                            "directions in professional English."
+                        )
 
                     prompt += (
                         "\n\nIMPORTANT DIALOGUE LANGUAGE:\n"
                         + dialogue_instruction
                     )
 
+ # ================= STORY SEQUENCE ENFORCEMENT =================
+
+                    prompt += f"""
+
+NEXT SCENE ACCURACY:
+
+Generate Scene {next_number} ONLY.
+
+ORIGINAL STORY IS THE MASTER SOURCE.
+
+- Continue from the correct chronological position.
+- Follow the exact original story events.
+- Do not invent, remove or rearrange events.
+- Do not repeat the previous scene.
+- Do not introduce future story events prematurely.
+- Show only relevant characters and assets.
+- Maintain all established character and asset identities.
+- Preserve injuries, damage and physical conditions.
+- Avoid repetitive camera angles and compositions.
+- Change location only when required by the original story.
+
+PREVIOUS SCENE CONTINUITY:
+
+- Use the previous scene's final moment as the continuity reference.
+- Preserve character positions and movement when the location continues.
+- Maintain clothing, accessories and relevant physical conditions.
+- If the story changes location or time, follow that change naturally.
+- Do not force the previous background into a new location.
+
+FINAL FRAME:
+
+Describe the exact final visual moment of this scene.
+It must provide a clear continuity reference for the next scene.
+
+OUTPUT:
+Return one complete professional cinematic video prompt only.
+"""
+
+# ================= GENERATE NEXT SCENE =================
+
                     result = generate(prompt)
 
                     if result:
 
-                        st.session_state.scenes = [result]
-                        st.session_state.scene_number = 1
+                        # KEEP ALL PREVIOUS SCENES
 
-                        # SAVE FIRST SCENE TO CLOUDFLARE
+                        st.session_state.scenes.append(result)
+
+                        st.session_state.scene_number = next_number
+
+                        # ================= SAVE ALL SCENES TO CLOUDFLARE =================
 
                         project_data = {
                             "story": st.session_state.story,
@@ -2900,7 +3157,8 @@ if st.session_state.story:
                             "movie_title": st.session_state.movie_title,
                             "aspect_ratio": st.session_state.aspect_ratio,
                             "dialogue_language": st.session_state.get(
-                                "dialogue_language", "English"
+                                "dialogue_language",
+                                "English"
                             )
                         }
 
@@ -2913,118 +3171,38 @@ if st.session_state.story:
                         )
 
                         if not save_result.get("success"):
+
                             st.error(
                                 "Cloudflare save failed: "
-                                + str(save_result.get("error", save_result))
+                                + str(
+                                    save_result.get(
+                                        "error",
+                                        save_result
+                                    )
+                                )
                             )
 
                         st.rerun()
 
+                    else:
 
-    # ================= GENERATE NEXT SCENE =================
-
-    elif st.session_state.scene_number < scene_count:
-
-        next_number = st.session_state.scene_number + 1
-
-        if st.button(
-            f"🎬 GENERATE SCENE {next_number}",
-            key="next_scene"
-        ):
-
-            with st.spinner(
-                f"Creating your complete Scene {next_number}..."
-            ):
-
-                previous_scene = st.session_state.scenes[-1]
-
-                prompt = build_scene_prompt(
-                    scene_number=next_number,
-                    story=st.session_state.story,
-                    characters=st.session_state.characters,
-                    movie_context=st.session_state.movie_context,
-                    scene_length=scene_length,
-                    aspect_ratio=aspect_ratio,
-                    previous_scene=previous_scene
-                )
-
-                prompt += category_instruction
-
-                dialogue_instruction = (
-                    "ALL character dialogues must be in English."
-                    if st.session_state.get(
-                        "dialogue_language", "English"
-                    ) == "English"
-                    else
-                    "ALL character dialogues must be in Roman Urdu "
-                    "using English letters only. Never use Urdu script. "
-                    "Keep scene descriptions, camera directions, action "
-                    "and visual details in professional English."
-                )
-
-                prompt += (
-                    "\n\nIMPORTANT DIALOGUE LANGUAGE:\n"
-                    + dialogue_instruction
-                )
-
-                result = generate(prompt)
-
-                if result:
-
-                    # REPLACE PREVIOUS SCENE WITH LATEST COMPLETE SCENE
-
-                    st.session_state.scenes = [result]
-                    st.session_state.scene_number = next_number
-
-                    # SAVE LATEST SCENE TO CLOUDFLARE
-
-                    project_data = {
-                        "story": st.session_state.story,
-                        "characters": st.session_state.characters,
-                        "scenes": st.session_state.scenes,
-                        "scene_number": st.session_state.scene_number,
-                        "movie_context": st.session_state.movie_context,
-                        "movie_title": st.session_state.movie_title,
-                        "aspect_ratio": st.session_state.aspect_ratio,
-                        "dialogue_language": st.session_state.get(
-                            "dialogue_language", "English"
-                        )
-                    }
-
-                    save_result = storage_request(
-                        method="POST",
-                        data={
-                            "project_data": project_data,
-                            "email": st.user.email
-                        }
-                    )
-
-                    if not save_result.get("success"):
                         st.error(
-                            "Cloudflare save failed: "
-                            + str(save_result.get("error", save_result))
+                            f"Scene {next_number} generation failed. "
+                            "Please try again."
                         )
-
-                    st.rerun()
-
+                        
 
     # ================= ALL SCENES COMPLETED =================
 
-    if st.session_state.scene_number >= scene_count:
+        if st.session_state.scene_number >= scene_count:
 
-        st.success(
-            f"All {scene_count} planned scenes have been completed!"
-        )
+            st.success(
+                f"All {scene_count} planned scenes have been completed!"
+            )
 
-        st.caption(
-            "Scene generation is complete. No additional scenes are required."
-        )
-
-
-else:
-
-    st.info("Generate your complete story first.")
-
+            st.caption(
+                "Scene generation is complete. No additional scenes are required."
+            )
 
 # ================= DISPLAY LATEST COMPLETE SCENE =================
 
