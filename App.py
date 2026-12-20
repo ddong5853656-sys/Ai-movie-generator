@@ -2102,134 +2102,222 @@ objects or other assets.
 
 The original story is the only source of truth.
 
+
 # ==================================================
-# CATEGORY-SPECIFIC CHARACTER RULES
+# CATEGORY-SPECIFIC CHARACTER & ASSET RULES
 # ==================================================
+
+CATEGORY_ASSET_DESIGN_RULES = """
 
 1. FICTIONAL MOVIES AND STORIES:
 
-For Horror, Action, Adventure, Fantasy, Romance,
-Thriller, Mystery, Comedy, Drama, Science Fiction
-and other fictional stories:
+Create detailed profiles for every important
+recurring character appearing in the original story.
 
-Create a detailed CHARACTER DESIGN BIBLE.
+Include:
 
-For every important recurring character include:
+- Exact age and apparent age.
+- Face shape and facial features.
+- Skin tone and texture.
+- Eye color and distinctive features.
+- Hair color, length, texture and hairstyle.
+- Height and body structure.
+- Clothing, armor and footwear.
+- Accessories, jewelry and weapons.
+- Scars, tattoos and unique identifying details.
+- Personality and behavior.
+- Abilities and limitations.
+- Role in the original story.
 
-1. Exact age and apparent age.
-2. Face shape and facial features.
-3. Skin tone and texture.
-4. Exact eye color and distinctive eye features.
-5. Hair color, length, texture and hairstyle.
-6. Exact height and body structure.
-7. Clothing, armor and footwear.
-8. Accessories, jewelry and weapons.
-9. Scars, marks, tattoos or unique physical details.
-10. Personality and behavior.
-11. Abilities and limitations.
-12. Character purpose in the story.
-
-For each character, write a complete LOCKED VISUAL
-DESCRIPTION that can be copied directly into an
-independent AI video prompt.
+Create a complete LOCKED VISUAL DESCRIPTION
+for every recurring character.
 
 2. DOCUMENTARY AND HISTORY:
 
-Create profiles only for real people or historical
-figures who are relevant to the documentary.
+Identify relevant real people and historical figures.
 
-Include:
-- Name and historical identity.
-- Relevant background.
-- Verified appearance details when available.
-- Clothing and recognizable visual details.
-- Role in the documentary.
-- Historical period and context.
+Include historically established appearance,
+clothing, identity and role.
 
-Never invent physical details of real historical
-people and present them as verified facts.
-
-If visual details are unknown, clearly mark them
-as unknown or historically uncertain.
+Never invent historical physical details.
+Mark unknown details as historically uncertain.
 
 3. EDUCATION AND SCIENCE:
 
-Identify whether the content needs a presenter,
-teacher, scientist, researcher or other relevant person.
+Identify relevant presenters, teachers,
+scientists and researchers when required.
 
-Create profiles only when they are genuinely useful
-for the educational content.
-
-Do not invent unnecessary fictional characters.
+Create profiles only for people who actually
+appear or are necessary in the original content.
 
 4. TECHNOLOGY AND AI:
 
-Create profiles for presenters, experts or other
-relevant people only if they appear in the content.
+Identify relevant presenters, experts and
+technical subjects.
 
-Do not create fictional movie characters for
-technology explanations.
+Lock recurring devices, machines and equipment
+when their appearance matters.
 
 5. GAMING:
 
-If the project involves a game with characters,
-create detailed profiles for the relevant game
-characters appearing in the content.
+Identify relevant game characters and preserve
+their recognizable original designs.
 
-Preserve their recognizable identities and designs.
+Also identify recurring game vehicles,
+weapons and important equipment.
 
-If the content is gaming commentary or a tutorial
-without characters, do not invent any.
+Do not invent game characters.
 
 6. ANIMALS AND WILDLIFE:
 
-If animals are the main subjects, create separate
-species or individual animal profiles as required.
+Create individual animal profiles when required.
 
 Include:
+
 - Species and identifying features.
-- Size and body structure.
-- Color and markings.
-- Distinctive physical details.
+- Body structure and approximate size.
+- Color, markings and texture.
+- Distinctive physical features.
 - Natural behavior.
-- Role in the content.
+- Role in the original story.
 
-Do not give animals human characteristics unless
-the original concept specifically requires it.
+Do not give animals human characteristics
+unless the original story requires it.
 
-7. ALL OTHER CATEGORIES:
+7. VEHICLES, SHIPS AND AIRCRAFT:
 
-Identify the actual people, creatures, presenters
-or recurring visual subjects required by the content.
+Create separate detailed asset profiles.
 
-Create only relevant profiles.
+Include:
 
-Do not force a fictional character system onto
-a category that does not need one.
+- Exact type and design.
+- Shape and structure.
+- Colors and materials.
+- Distinctive identifying features.
+- Interior and exterior appearance when relevant.
+- Established damage and condition.
 
+Maintain their visual identity throughout the story.
+
+8. LOCATIONS AND ENVIRONMENTS:
+
+Identify important recurring locations.
+
+Include:
+
+- Geographic and environmental characteristics.
+- Terrain and vegetation.
+- Architecture and structures.
+- Lighting and atmosphere.
+- Distinctive visual landmarks.
+
+Do not force the same location into every scene.
+
+9. IMPORTANT OBJECTS AND EQUIPMENT:
+
+Identify important recurring objects, weapons,
+tools and equipment.
+
+Preserve their established design, appearance,
+materials and identifying details.
+
+10. ALL OTHER CATEGORIES:
+
+Identify relevant recurring visual subjects
+and assets according to the actual content category.
+
+Never force unnecessary fictional characters
+or assets into the project.
+
+
+UNIVERSAL ASSET RULES:
+
+- Every recurring character must retain the same identity.
+- Every recurring asset must retain its established design.
+- Permanent appearance must remain consistent.
+- Temporary damage and condition changes must
+  follow the original story chronology.
+- A damaged ship must remain damaged in later scenes
+  until the story establishes a repair.
+- Show only assets relevant to the current scene.
+- Never invent unnecessary visual elements.
+- Never change the original story.
+
+"""
+
+ 
 # ==================================================
-# PERMANENT VISUAL CONTINUITY RULES
+# PERMANENT CHARACTER & ASSET VISUAL CONTINUITY
 # ==================================================
 
-For projects that require recurring visual characters:
+PERMANENT_VISUAL_CONTINUITY_RULES = """
 
-- Give each character a clearly distinct identity.
-- Avoid vague descriptions.
-- Do not leave important visual details undefined.
-- Do not give the same appearance to different characters.
-- Keep designs realistic and suitable for the
-  selected visual style.
-- Describe only characters that exist in the content.
-- Include important creatures in separate sections.
-- Include recurring props and equipment in a
-  separate section when relevant.
-- Clearly identify permanent appearance details
-  that must never change.
-- Never randomly change age, face, hairstyle,
-  clothing, body structure or accessories.
+STRICT PERMANENT VISUAL IDENTITY LOCK:
 
-For real people, preserve factual accuracy and do
-not invent unsupported visual details.
+1. CHARACTER IDENTITY:
+
+- Give every recurring character a distinct identity.
+- Preserve exact face, age, skin tone and eye color.
+- Preserve hairstyle, hair color and body structure.
+- Preserve permanent clothing and footwear designs.
+- Preserve accessories, weapons and identifying marks.
+- Never mix visual features between different characters.
+- Never redesign, beautify, age or de-age characters.
+- Never create duplicate versions of established characters.
+
+2. ASSET IDENTITY:
+
+- Preserve the established design of recurring ships,
+  aircraft, vehicles, buildings and important objects.
+- Maintain original colors, materials, structures,
+  shapes and distinctive identifying features.
+- Never randomly redesign or replace an established asset.
+
+3. ENVIRONMENT IDENTITY:
+
+- Keep recurring locations geographically and visually
+  recognizable when they appear again.
+- Preserve established landmarks and environmental features.
+- Allow natural environmental changes when required
+  by the original story.
+
+4. PHYSICAL CONDITION CONTINUITY:
+
+- Preserve injuries, damage and physical changes.
+- Maintain established ship and vehicle damage.
+- Maintain clothing condition and environmental effects.
+- Temporary changes must follow the story chronology.
+- Never automatically repair or remove established damage.
+
+5. SCENE RELEVANCE:
+
+- Only include characters and assets relevant to
+  the specific scene.
+- Do not force every locked element into every scene.
+- Do not repeat backgrounds or compositions unnecessarily.
+- Allow natural changes in camera angle, location,
+  character poses and atmosphere.
+
+6. REAL PEOPLE AND HISTORICAL ACCURACY:
+
+- Preserve established factual appearance details.
+- Never invent unsupported historical characteristics.
+- Clearly distinguish unknown details from verified facts.
+
+7. FINAL CONSISTENCY AUDIT:
+
+Before generating each scene, compare all appearing
+characters and recurring assets against the locked Bible.
+
+Correct any identity, design or continuity mismatch.
+
+The original story controls all changes.
+
+Permanent identity must remain consistent,
+while temporary physical conditions evolve naturally
+according to the original story.
+
+"""
 
 # ==================================================
 # FINAL OUTPUT FORMAT
