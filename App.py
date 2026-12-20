@@ -2623,9 +2623,6 @@ min(current_scene_number, scene_count)
 
 category_instruction = """
 
-
-
-
 # ==================================================
 # CATEGORY-AWARE SCENE GENERATION SYSTEM
 # ==================================================
