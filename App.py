@@ -2624,135 +2624,218 @@ min(current_scene_number, scene_count)
 category_instruction = """
 
 
-==================================================
-CATEGORY-AWARE SCENE GENERATION SYSTEM
-==================================================
 
-FIRST, ANALYZE THE ORIGINAL MASTER PROMPT,
-SELECTED IDEA AND COMPLETE GENERATED CONTENT.
 
-Identify the exact category and create scenes
-that naturally belong to that category.
+# ==================================================
+# CATEGORY-AWARE SCENE GENERATION SYSTEM
+# ==================================================
 
-NEVER assume that every project is a fictional movie.
+category_instruction = """
 
-CATEGORY RULES:
+FIRST: IDENTIFY THE EXACT CONTENT CATEGORY.
+
+Analyze the complete original story and determine
+the correct category automatically.
+
+Never assume every project is a fictional movie.
 
 1. FICTIONAL STORIES:
-For Horror, Action, Fantasy, Adventure, Romance,
-Thriller, Mystery, Comedy, Drama and Sci-Fi:
 
-Create professional cinematic scenes with:
-- Visual storytelling.
-- Natural character movement.
-- Appropriate dialogue.
-- Realistic environments.
-- Strong visual continuity.
-- Appropriate camera directions.
+Create cinematic scenes with realistic movement,
+appropriate dialogue, environments, actions,
+expressions and professional camera directions.
 
 2. DOCUMENTARY AND HISTORY:
 
-Create documentary-style visual sequences.
-
-Show relevant real-world environments, historical
-settings, events, people and objects.
-
-Use factual visual representation.
-Do not invent historical events or present fictional
-details as real history.
+Create factual documentary-style visual sequences.
+Preserve historical accuracy and chronological order.
 
 3. EDUCATION AND SCIENCE:
 
-Create educational visual sequences that clearly
-explain the topic.
-
-Use relevant demonstrations, examples, diagrams,
-experiments or real-world environments where useful.
+Create educational visual sequences that accurately
+explain the original subject using relevant examples,
+demonstrations and environments.
 
 4. GAMING:
 
-Create gameplay-based visual sequences matching
-the selected game or gaming concept.
-
-Do not convert gaming commentary into an unrelated
-fictional movie.
+Create gameplay-related visual sequences matching
+the actual game and original content.
 
 5. TECHNOLOGY AND AI:
 
-Create technology-focused visual sequences.
-
-Show relevant devices, software interfaces,
-workflows, demonstrations and real-world applications
-where appropriate.
+Show relevant technology, devices, software,
+demonstrations and real-world applications.
 
 6. BUSINESS AND MOTIVATION:
 
-Create professional visual sequences matching
-the actual subject.
-
-Use relevant workplaces, business environments,
-examples and practical situations.
+Create professional visual sequences relevant
+to the original subject.
 
 7. ANIMALS AND WILDLIFE:
 
-Create natural wildlife visual sequences.
-
-Maintain the correct animal species, appearance,
-movement and environment.
+Show accurate animal appearances, natural movements
+and appropriate environments.
 
 8. ALL OTHER CATEGORIES:
 
 Identify the actual subject and create scenes
-in the format and visual style suitable for it.
+appropriate to its category.
 
-Do not force unrelated characters, dialogue,
-action or movie elements into the content.
+UNIVERSAL STORY ACCURACY RULES:
 
-==================================================
-VISUAL AND CONTINUITY RULES
-==================================================
+- The original pasted story is the master source.
+- Follow its exact sequence from beginning to end.
+- Never invent new events, characters or locations.
+- Never remove important story events.
+- Never change the original ending.
+- Never replace the original subject with another concept.
+- Every scene must represent the correct moment
+  in the original story.
+- Do not generate scenes out of chronological order.
+- Do not repeat previously completed story events.
 
-For projects with recurring characters:
+CHARACTER AND ASSET CONSISTENCY:
 
-- Follow the Character Bible exactly.
-- Maintain the same face, age, body and appearance.
-- Maintain clothing, accessories and equipment.
-- Preserve injuries, scars and physical details.
-- Never duplicate characters.
-- Never change a character's identity randomly.
+- Follow the complete locked Character & Asset Bible.
+- Preserve recurring character identities.
+- Preserve recurring vehicle, ship and object designs.
+- Maintain injuries and damage according to story chronology.
+- Show only relevant characters and assets in each scene.
 
-For non-fiction projects:
+SCENE VARIATION:
 
-- Preserve factual accuracy.
-- Do not invent people or events.
-- Keep visual representations relevant to the topic.
+- Every scene must have an appropriate composition.
+- Avoid repetitive camera angles and backgrounds.
+- Change locations when the original story requires it.
+- Never force every character or asset into every scene.
+- Keep movements and environmental reactions realistic.
 
-For ALL categories:
+VIDEO CONTINUITY:
 
-- Maintain location and object continuity.
-- Use natural movement and realistic physics.
-- Avoid unexplained teleportation or sudden resets.
-- Avoid unnecessary repetitive locations.
-- Use professional visual composition.
-- Match the selected aspect ratio.
-- Create a complete, usable video-generation prompt.
+- Each next scene must continue naturally from
+  the previous scene's actual ending frame.
+- Preserve screen geography when the location continues.
+- When the story changes location or time, follow
+  the original story's transition.
+- Never force visual continuity that contradicts
+  the original story.
 
-==================================================
-SCENE DURATION
-==================================================
+PRODUCTION RULE:
 
-Each generated scene must match the selected
-scene duration.
+Generate only ONE scene per button click.
 
-Generate only ONE complete scene per request.
+Every scene must be a complete, independent,
+professional video-generation prompt.
 
-Do not generate multiple scenes in one response.
-
-Do not skip the requested scene number.
-
-==================================================
 """
 
+# ==================================================
+# VISUAL AND CONTINUITY RULES
+# ==================================================
+
+VISUAL_CONTINUITY_RULES = """
+CHARACTER CONSISTENCY:
+- Follow the Character Bible exactly.
+- Maintain the same face, age, skin tone, eyes, hair, body and identity.
+- Preserve clothing, accessories, footwear and equipment.
+- Preserve injuries, scars, dirt, wetness and physical condition.
+- Never duplicate, replace or randomly redesign recurring characters.
+
+ASSET CONSISTENCY:
+- Maintain consistent identities and appearances of animals,
+  creatures, vehicles, ships, aircraft, weapons and important objects.
+- Preserve their colors, shapes, designs and distinctive details.
+- Damage, repairs and physical changes must follow the original story.
+- Never reset an asset's condition without a story-based reason.
+
+LOCATION CONTINUITY:
+- Maintain recognizable location details when the story returns
+  to an established environment.
+- Preserve relevant environmental conditions and geography.
+- Allow location and time changes when required by the original story.
+
+SCENE RELEVANCE:
+- Do not force every character, location or asset into every scene.
+- Show only the characters, environments, objects and events
+  relevant to that specific moment.
+- Never add unnecessary characters, creatures or objects.
+
+SCENE VARIATION:
+- Give every scene an appropriate visual composition.
+- Vary camera angles, framing, character positions and movement.
+- Avoid repetitive backgrounds, poses and camera shots.
+- Use professional cinematic camera placement and natural movement.
+
+STORY AND FACTUAL ACCURACY:
+- Follow the original story in its exact sequence.
+- Never invent, remove or change important events.
+- For non-fiction projects, preserve factual accuracy.
+- Never invent historical people, events or unsupported details.
+
+PHYSICAL AND VIDEO CONTINUITY:
+- Use realistic movement, natural body mechanics and believable physics.
+- Avoid unexplained teleportation, sudden resets or inconsistent positioning.
+- Continue from the previous scene's ending when continuity is required.
+- Allow story-required changes in location, time or situation.
+
+FINAL VIDEO PROMPT:
+- Match the selected aspect ratio and scene duration.
+- Follow the selected dialogue language.
+- Include relevant character actions, environment, camera direction,
+  atmosphere and sound details.
+- Produce a complete, professional, usable video-generation prompt.
+"""
+
+
+
+# ==================================================
+# SCENE DURATION AND GENERATION RULES
+# ==================================================
+
+SCENE_DURATION_RULES = """
+
+SELECTED SCENE DURATION:
+{scene_length}
+
+TOTAL VIDEO DURATION:
+{duration}
+
+TOTAL PLANNED SCENES:
+{scene_count}
+
+STRICT GENERATION RULES:
+
+1. Generate ONLY ONE complete scene per request.
+
+2. Every scene must match the selected scene duration.
+
+3. Generate scenes in strict chronological order.
+
+4. Never skip the requested scene number.
+
+5. Never repeat an already completed scene.
+
+6. Every scene must represent the correct part
+   of the original story.
+
+7. Do not compress multiple important story events
+   into one scene unnaturally.
+
+8. Do not introduce events from future scenes.
+
+9. Maintain natural action progression and continuity.
+
+10. The final planned scene must preserve the
+    original story's actual ending.
+
+11. If the remaining story is shorter than the
+    remaining planned duration, do not invent events
+    merely to fill time.
+
+12. Return one complete, professional,
+    independent video-generation prompt only.
+
+"""
 
 # ================= SCENE GENERATOR =================
 
