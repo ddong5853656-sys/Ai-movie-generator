@@ -1093,6 +1093,7 @@ video scene prompt.
 Do not add explanations outside the scene.
 """
     
+
 # ================= HEADER =================
 
 st.markdown("""
@@ -1102,15 +1103,22 @@ st.markdown("""
     border-radius:18px;
     padding:24px;
     margin-bottom:20px;
+    box-shadow:0 5px 18px rgba(0,0,0,0.18);
 ">
 <h1 style="margin:0;color:#F3C66A!important;">
 🎬 AI MOVIE STUDIO
 </h1>
-<p style="margin-top:8px;color:#D5E1F5;">
-Create Hollywood Stories • Design Characters • Generate Cinematic Scenes
+<p style="
+    margin-top:8px;
+    margin-bottom:0;
+    color:#D5E1F5;
+    font-size:15px;
+">
+Transform Your Story Into Professional Cinematic Scenes
 </p>
 </div>
 """, unsafe_allow_html=True)
+
 
 # ================= SIDEBAR =================
 
