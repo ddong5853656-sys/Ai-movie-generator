@@ -2319,14 +2319,91 @@ according to the original story.
 
 """
 
+
 # ==================================================
+# CHARACTER & ASSET BIBLE GENERATOR
+# ==================================================
+
+st.divider()
+st.markdown("## 👥 CHARACTER & ASSET BIBLE")
+
+if st.button("🎨 GENERATE CHARACTER & ASSET BIBLE", key="character_btn"):
+
+    if not st.session_state.story.strip():
+
+        st.warning("Please submit your complete story first.")
+
+    else:
+
+        with st.spinner("Analyzing story and locking all visual identities..."):
+
+            prompt = f"""
+You are a professional Hollywood film character designer,
+production designer and visual continuity supervisor.
+
+Analyze the COMPLETE ORIGINAL STORY and create its
+permanent Character & Asset Bible.
+
+ORIGINAL STORY:
+{st.session_state.story}
+
+PROJECT CONTEXT:
+{st.session_state.movie_context}
+
+STORY ANALYSIS RULES:
+{STORY_ANALYSIS_RULES}
+
+CATEGORY-SPECIFIC RULES:
+{CATEGORY_SPECIFIC_RULES}
+
+CATEGORY ASSET DESIGN RULES:
+{CATEGORY_ASSET_DESIGN_RULES}
+
+CHARACTER LOCK RULES:
+{CHARACTER_LOCK_RULES}
+
+PERMANENT VISUAL CONTINUITY RULES:
+{PERMANENT_VISUAL_CONTINUITY_RULES}
+
+ORIGINAL STORY ACCURACY:
+{ORIGINAL_STORY_ACCURACY_RULES}
+
+IMPORTANT REQUIREMENTS:
+
+1. Analyze the entire original story from beginning to end.
+
+2. Identify all relevant recurring characters, supporting
+characters, antagonists, animals, creatures, vehicles,
+ships, aircraft, locations, environments, buildings,
+important objects and equipment.
+
+3. Give every relevant recurring subject a detailed,
+distinct and permanent visual identity.
+
+4. Keep permanent identity details separate from temporary
+story conditions such as injuries, dirt, wet clothing,
+damage, aging or other chronological changes.
+
+5. Do not invent characters, assets, locations or objects
+that are not supported by the original story.
+
+6. Do not force every character or asset into every scene.
+Only include them when relevant to the original story.
+
+7. For non-fiction content, maintain factual accuracy.
+Do not invent fictional characters or details.
+
+8. The selected aspect ratio is:
+{st.session_state.get("aspect_ratio", "16:9")}
+
+9. The selected dialogue language is:
+{st.session_state.get("dialogue_language", "English")}
+
 # FINAL OUTPUT FORMAT
-# ==================================================
 
 Use professional English.
 
-Choose a suitable structure for the identified
-category.
+Choose a suitable structure for the identified category.
 
 For fictional stories, use:
 
@@ -2335,24 +2412,22 @@ For fictional stories, use:
 3. ANTAGONISTS
 4. CREATURES AND ANIMALS
 5. RECURRING PROPS AND EQUIPMENT
-6. LOCKED VISUAL CONTINUITY RULES
+6. VEHICLES, SHIPS AND AIRCRAFT (when relevant)
+7. LOCATIONS AND ENVIRONMENTS
+8. LOCKED VISUAL CONTINUITY RULES
 
-For documentaries, education, technology and
-other non-fiction projects, use only the relevant
-sections and omit unnecessary fictional sections.
+For documentaries, education, technology and other
+non-fiction projects, use only relevant sections.
 
-If no character profiles are genuinely required,
-clearly state:
+If no character profiles are genuinely required, clearly state:
 
 "NO CHARACTER BIBLE REQUIRED FOR THIS CONTENT TYPE."
 
-Do not invent characters just to fill the output.
+The CHARACTER & ASSET BIBLE must remain the permanent
+visual source of truth for all relevant recurring visual
+subjects used in later scenes.
 
-The CHARACTER BIBLE must remain the permanent
-visual source of truth for all relevant characters
-and recurring visual subjects used in later scenes.
-
-Return the complete Character Bible only.
+Return the complete Character & Asset Bible only.
 """
 
             result = generate(prompt)
@@ -2363,9 +2438,12 @@ Return the complete Character Bible only.
                 st.session_state.scenes = []
                 st.session_state.scene_number = 0
 
+                st.session_state.character_bible_locked = True
+                st.session_state.story_analyzed = True
+
                 st.session_state.pop("thumbnail_bytes", None)
 
-                # SAVE CHARACTER BIBLE TO CLOUDFLARE
+                # SAVE CHARACTER & ASSET BIBLE TO CLOUDFLARE
 
                 project_data = {
                     "story": st.session_state.story,
@@ -2394,16 +2472,19 @@ Return the complete Character Bible only.
                         + str(save_result.get("error", save_result))
                     )
 
+                st.success("Character & Asset Bible generated successfully!")
                 st.rerun()
 
 
-# DISPLAY CHARACTER BIBLE
+# ==================================================
+# DISPLAY CHARACTER & ASSET BIBLE
+# ==================================================
 
 if st.session_state.characters:
 
     with st.container(border=True):
 
-        st.markdown("### 👤 CHARACTER BIBLE")
+        st.markdown("### 👥 LOCKED CHARACTER & ASSET BIBLE")
 
         st.code(
             st.session_state.characters,
@@ -2411,14 +2492,15 @@ if st.session_state.characters:
         )
 
         st.download_button(
-            "⬇️ DOWNLOAD CHARACTER BIBLE",
+            "⬇️ DOWNLOAD CHARACTER & ASSET BIBLE",
             st.session_state.characters,
-            file_name="character_bible.txt",
+            file_name="character_asset_bible.txt",
             mime="text/plain",
             key="download_character_bible"
-            )
+        )
         
-            
+        
+
 # ================= SCENE GENERATOR =================
 
 st.divider()
@@ -2480,25 +2562,67 @@ scene_count = max(
 )
 
 
-# ================= SCENE PROGRESS =================
+# ================= SCENE GENERATION STATUS =================
+
+if not st.session_state.story.strip():
+
+    st.info("First add your complete story.")
+
+elif not st.session_state.characters.strip():
+
+    st.warning(
+        "Generate your Character & Asset Bible before generating scenes."
+    )
+
+else:
+
+    st.success("Character & Asset Bible is available.")
+
+    st.markdown("### 🎬 SCENE PRODUCTION")
+
+    st.write(
+        f"Total Video Duration: {duration}"
+    )
+
+    st.write(
+        f"Scene Duration: {scene_length}"
+    )
+
+    st.write(
+        f"Total Planned Scenes: {scene_count}"
+    )
+
+    st.write(
+        f"Current Scene: {st.session_state.scene_number + 1}"
+    )
+
+    st.progress(
+        min(
+            st.session_state.scene_number / scene_count,
+            1.0
+        )
+    )
+    
+
+================= SCENE PROGRESS =================
 
 current_scene_number = st.session_state.scene_number
 
 col1, col2 = st.columns(2)
 
 with col1:
-    st.metric("TOTAL PLANNED SCENES", scene_count)
+st.metric("TOTAL PLANNED SCENES", scene_count)
 
 with col2:
-    st.metric(
-        "COMPLETED SCENES",
-        min(current_scene_number, scene_count)
-    )
+st.metric(
+"COMPLETED SCENES",
+min(current_scene_number, scene_count)
+)
 
-
-# ================= CATEGORY-AWARE SCENE RULES =================
+================= CATEGORY-AWARE SCENE RULES =================
 
 category_instruction = """
+
 
 ==================================================
 CATEGORY-AWARE SCENE GENERATION SYSTEM
